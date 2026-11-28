@@ -1,6 +1,6 @@
 import type { KeyringStore } from "@wirecat/cli-base"
 import { type CommandInfo, describeProgram, flatten } from "@wirecat/cli-base/commands"
-import type { CommandAvailability } from "@wirecat/cli-core/cli"
+import type { CommandAvailability } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { apiMethod } from "./api-methods.js"
 import { GOOGLE_WRITE } from "./registry.js"

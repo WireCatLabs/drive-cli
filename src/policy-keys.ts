@@ -1,4 +1,4 @@
-import type { Level } from "@wirecat/cli-core/sends"
+import type { Level } from "@wirecat/cli-core"
 import { operations } from "./generated/manifest.js"
 
 /**

@@ -1,6 +1,5 @@
 import { CliError, Credentials } from "@wirecat/cli-base"
-import { environmentOf, oauthSessionCommand } from "@wirecat/cli-core/cli"
-import { driveSessionCodec, googleProvider, oauthAccount } from "@wirecat/cli-core/oauth"
+import { driveSessionCodec, environmentOf, googleProvider, oauthAccount, oauthSessionCommand } from "@wirecat/cli-core"
 import { type Command, Option } from "commander"
 import { application, configuration, paths, readConfig, writeConfig } from "../config.js"
 import { DRIVE_APP } from "../identity.js"

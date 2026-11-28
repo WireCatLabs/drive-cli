@@ -1,6 +1,6 @@
 import { annotate, hasSharedContract, metaOf, overrideSharedContract } from "@wirecat/cli-base/commands"
-import type { Body } from "@wirecat/cli-core/cli"
-import { addFileEditCommands, type FileUpdatePort } from "@wirecat/cli-core/documents/cli"
+import type { Body } from "@wirecat/cli-core"
+import { addFileEditCommands, type FileUpdatePort } from "@wirecat/cli-core/documents"
 import type { Command } from "commander"
 import { DELETE_KEY, fileId } from "../config.js"
 import { DRIVE_WORDS } from "./context.js"

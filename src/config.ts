@@ -8,17 +8,22 @@ import {
   checkConfigText,
   commandPathKey,
   commandPermissions,
+  googleApp,
   issueMessage,
+  LEVELS,
+  type OAuthClient,
   settingsFor,
+  TRANSCRIPT_WORDS,
   usableProfileName,
   withSettingDefaults,
-} from "@wirecat/cli-core/cli"
-import { googleApp } from "@wirecat/cli-core/constants"
-import { MAX_TEXT_CHARS, type ScanReaderChoice } from "@wirecat/cli-core/documents"
-import { DOCUMENT_HISTORY_SETTINGS, DOCUMENT_SCAN_SETTINGS, keepVersionsForDays } from "@wirecat/cli-core/documents/cli"
-import { TRANSCRIPT_WORDS } from "@wirecat/cli-core/meetings"
-import type { OAuthClient } from "@wirecat/cli-core/oauth"
-import { LEVELS } from "@wirecat/cli-core/sends"
+} from "@wirecat/cli-core"
+import {
+  DOCUMENT_HISTORY_SETTINGS,
+  DOCUMENT_SCAN_SETTINGS,
+  keepVersionsForDays,
+  MAX_TEXT_CHARS,
+  type ScanReaderChoice,
+} from "@wirecat/cli-core/documents"
 import * as v from "valibot"
 import { operations } from "./generated/manifest.js"
 import { DRIVE_APP } from "./identity.js"

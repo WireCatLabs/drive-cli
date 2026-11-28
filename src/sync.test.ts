@@ -535,10 +535,10 @@ describe("durable source sync", () => {
       writeConfig(f.env, config)
       expect((await sync(f.source, f.index, f.env, "default", 200)).pictures).toBe(1)
     })
-    it("skips an image over 25 MB without downloading it, and does not retry it", async () => {
+    it("skips an image over 250 MB without downloading it, and does not retry it", async () => {
       const f = withPictures()
       vi.mocked(f.source.children).mockResolvedValue([
-        { ...file("big", ["root"], "image/png"), size: 26 * 1024 * 1024 },
+        { ...file("big", ["root"], "image/png"), size: 251 * 1024 * 1024 },
       ])
       expect(await sync(f.source, f.index, f.env, "default", 200)).toMatchObject({ pictures: 0, pictures_too_large: 1 })
       await sync(f.source, f.index, f.env, "default", 200)

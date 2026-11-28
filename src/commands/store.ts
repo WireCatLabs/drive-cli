@@ -1,5 +1,5 @@
 import { annotate } from "@wirecat/cli-base/commands"
-import { itemOf, LOCAL_READ, LOCAL_WRITE, storeInfo } from "@wirecat/cli-core/cli"
+import { itemOf, LOCAL_READ, LOCAL_WRITE, storeInfo } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { examples } from "../registry.js"
 import { checkStoreImport, importStore, transferBindings } from "../store-import.js"

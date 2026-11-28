@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto"
 import { CliError, captureStreams } from "@wirecat/cli-base"
-import { openStore } from "@wirecat/cli-core/store"
+import { openStore } from "@wirecat/cli-core"
 import { describe, expect, it, vi } from "vitest"
 import { writeConfig } from "./config.js"
 import { googleError } from "./errors.js"

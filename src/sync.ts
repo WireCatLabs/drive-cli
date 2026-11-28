@@ -1,7 +1,12 @@
 import { resolve } from "node:path"
-import { type ScanReader, scanRetry, scanSkipReason, syncDocuments } from "@wirecat/cli-core/documents"
-import type { DocumentSyncArgs } from "@wirecat/cli-core/documents/cli"
-import { storePath } from "@wirecat/cli-core/store"
+import { storePath } from "@wirecat/cli-core"
+import {
+  type DocumentSyncArgs,
+  type ScanReader,
+  scanRetry,
+  scanSkipReason,
+  syncDocuments,
+} from "@wirecat/cli-core/documents"
 import { activeProfile, keepVersions, textLimit, transcriptsOf } from "./config.js"
 import { googleError } from "./errors.js"
 import { type DocumentIndex, type FileMetadata, FOLDER, type GoogleSource, type Skip, type SyncState } from "./model.js"

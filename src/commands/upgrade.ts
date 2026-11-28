@@ -1,6 +1,5 @@
 import { join } from "node:path"
-import { outputFor, upgradeCommand } from "@wirecat/cli-core/cli"
-import { appUpdate } from "@wirecat/cli-core/update"
+import { appUpdate, outputFor, upgradeCommand } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { paths } from "../config.js"
 import { PACKAGE } from "../identity.js"

@@ -2,7 +2,6 @@ import { join } from "node:path"
 import { CliError } from "@wirecat/cli-base"
 import type { CommandInfo } from "@wirecat/cli-base/commands"
 import { writes } from "@wirecat/cli-base/standards"
-import { readOnlyLockOf, readOnlyRefusal, setupPermissionCeiling } from "@wirecat/cli-core/cli"
 import {
   CEILING_KEY,
   guardedWrite,
@@ -12,9 +11,12 @@ import {
   levelFor,
   newOperationId,
   RecipientList,
+  readOnlyLockOf,
+  readOnlyRefusal,
   SendJournal,
   sendGuard,
-} from "@wirecat/cli-core/sends"
+  setupPermissionCeiling,
+} from "@wirecat/cli-core"
 import { inspectConfig, paths, refusal } from "./config.js"
 import { DRIVE_APP } from "./identity.js"
 import { DEFAULT_LEVELS as defaults, methodPolicyKeys, permissionNames } from "./policy-keys.js"

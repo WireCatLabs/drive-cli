@@ -1,7 +1,6 @@
 import { CliError } from "@wirecat/cli-base"
-import type { ProviderEntry } from "@wirecat/cli-core"
+import type { MessageStore, ProviderEntry } from "@wirecat/cli-core"
 import { documentIngestion } from "@wirecat/cli-core/documents"
-import type { MessageStore } from "@wirecat/cli-core/store"
 import { catalogInput } from "./catalog.js"
 import { activeProfile } from "./config.js"
 import { documentKnowledge, saveContributors } from "./knowledge.js"
@@ -36,7 +35,7 @@ export const openIndex = async (env: NodeJS.ProcessEnv, name?: string, rescan = 
       "DRIVE_STORE has been retired; use MESSAGING_STORE to select the shared database",
       { reason: "store.override-retired" },
     )
-  const { openAppStore } = await import("@wirecat/cli-core/cli")
+  const { openAppStore } = await import("@wirecat/cli-core")
   const store = await openAppStore(env, { app: { command: "drive", version: VERSION }, provider: DRIVE_PROVIDER })
   const index = indexOver(store, env)
   try {
@@ -47,7 +46,7 @@ export const openIndex = async (env: NodeJS.ProcessEnv, name?: string, rescan = 
     throw error
   }
 }
-type PictureEmbedder = Awaited<ReturnType<typeof import("@wirecat/cli-core/services")["openPictureEmbedderFor"]>>
+type PictureEmbedder = Awaited<ReturnType<typeof import("@wirecat/cli-core")["openPictureEmbedderFor"]>>
 export const indexOver = (
   store: MessageStore,
   env: NodeJS.ProcessEnv,
@@ -87,7 +86,7 @@ export const indexOver = (
     linkMessages: (documents, since) => store.notes.linkMessages({ documents, ...(since ? { since } : {}) }),
     knowledge: documentKnowledge(store, async (principal) => (await folder(principal, false))?.id),
     openPictures: async () => {
-      const { openPictureEmbedderFor, savePicture } = await import("@wirecat/cli-core/services")
+      const { openPictureEmbedderFor, savePicture } = await import("@wirecat/cli-core")
       const embedder = pictureEmbedder ?? (await openPictureEmbedderFor({ env, command: "drive" }))
       return {
         save: (reference, bytes) => savePicture(store, { ref: reference }, bytes, { embedder }),
@@ -106,7 +105,7 @@ export const indexOver = (
           has_more: false,
           meaning_skipped: "this Google account has no imported sources",
         }
-      const { searchNotes } = await import("@wirecat/cli-core/services")
+      const { searchNotes } = await import("@wirecat/cli-core")
       const result = await searchNotes(store, query, {
         ...options,
         folderIds: selected ? [selected.id] : [],
@@ -149,7 +148,7 @@ export const indexOver = (
       }
     },
     embed: async (max) => {
-      const { embedNotes } = await import("@wirecat/cli-core/services")
+      const { embedNotes } = await import("@wirecat/cli-core")
       return embedNotes(store, { maxChunks: max, env, command: "drive" })
     },
     close: () => store.close(),

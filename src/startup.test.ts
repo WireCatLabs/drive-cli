@@ -32,9 +32,9 @@ const loadedAtStart = (bin: string) => {
 describe("starting drive", () => {
   it("**answers a bare --version without cli-core's command tree**: it was 1,100 of 1,150 files", () => {
     const packages = loadedAtStart(join(import.meta.dirname, "bin", "drive.ts"))
-    expect(packages).not.toContain("@wirecat/cli-core/cli")
     expect(packages).not.toContain("@wirecat/cli-core")
-    expect(packages).toContain("@wirecat/cli-core/cli/start")
+    expect(packages).not.toContain("@wirecat/cli-core")
+    expect(packages).toContain("@wirecat/cli-core/start")
   })
 
   it("**loads Google's client libraries only when a command reaches Google**: ~80 ms of every call", () => {

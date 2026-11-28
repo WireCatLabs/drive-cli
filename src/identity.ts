@@ -1,5 +1,5 @@
 import type { ManifestIdentity } from "@wirecat/cli-base/wcat/manifest"
-import type { AppIdentity } from "@wirecat/cli-core/cli/start"
+import type { AppIdentity } from "@wirecat/cli-core/start"
 import { REASONS } from "./reasons.js"
 import { VERSION } from "./version.js"
 

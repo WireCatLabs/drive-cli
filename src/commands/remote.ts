@@ -24,9 +24,8 @@ import {
   unfilteredQuery,
   withQuery,
   writesFileOnlyWith,
-} from "@wirecat/cli-core/cli"
-import { attachmentMaxBytes, fileText } from "@wirecat/cli-core/documents"
-import { marksUntrusted } from "@wirecat/cli-core/documents/cli"
+} from "@wirecat/cli-core"
+import { attachmentMaxBytes, fileText, marksUntrusted } from "@wirecat/cli-core/documents"
 import { type Command, Option } from "commander"
 import * as v from "valibot"
 import { changedCopy, freshness } from "../age.js"

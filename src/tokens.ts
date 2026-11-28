@@ -1,17 +1,17 @@
 import { CliError, isCliError, isMovedRun, type KeyringStore, systemKeyring } from "@wirecat/cli-base"
 import { type FetchLike, hostFetch } from "@wirecat/cli-base/http"
-import { providerRequest } from "@wirecat/cli-core/cli"
 import {
   credentialStorage,
   driveSessionCodec,
   googleProvider,
   type OAuthClient,
   oauthAccount,
+  providerRequest,
   type StoredTokens,
   type TokenKeeper,
-  type TokenStorage,
+  type OAuthTokenStorage as TokenStorage,
   tokenKeeper,
-} from "@wirecat/cli-core/oauth"
+} from "@wirecat/cli-core"
 import { OAuth2Client } from "google-auth-library"
 import { activeProfile, paths } from "./config.js"
 import { googleError } from "./errors.js"

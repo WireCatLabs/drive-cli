@@ -42,7 +42,7 @@ before moving or deleting them.
 | `permissions` | Per-command access levels: `deny`, `readonly`, `ask` or `allow` | A profile or `defaults` |
 | `max_text_chars` | Most characters of text one file may have to be imported; default and maximum `2000000`, the most the document readers return | A profile or `defaults` |
 | `keep_versions_for_days` | How many days earlier versions of synced documents and the change log are kept, `365` by default. A sync that finishes its pass drops older ones | A profile or `defaults` |
-| `read_scans` | Who reads scans and pictures by OCR: `local` (default) uses the `tesseract` program on this computer, which must be installed, for example `sudo apt install tesseract-ocr tesseract-ocr-rus`. `anthropic` or `openai` send each page as a picture to that provider, at the model chosen with `memo models ai set` (with `--allow-remote`), and cost per page. `off` keeps them by name only. See [scans and pictures](usage.md#scans-and-pictures) | A profile or `defaults` |
+| `read_scans` | Who reads scans and pictures by OCR: `local` (default) uses the `tesseract` program on this computer, which must be installed, for example `sudo apt install tesseract-ocr tesseract-ocr-rus`. `anthropic` or `openai` send each page as a picture to that provider, at the model chosen with `wcat models ai set` (with `--allow-remote`), and cost per page. `off` keeps them by name only. See [scans and pictures](usage.md#scans-and-pictures) | A profile or `defaults` |
 | `record` | `false` keeps only failed runs in `drive runs list`; default `true`, every run | `defaults` only |
 | `record_input` | A kept run holds the command as typed, a secret or phone number written `[redacted]`; `"failed"` keeps the typed words only in a failed run; `false` writes every value that may be content as `[redacted]` too | `defaults` only |
 | `max_add_profiles` | The most profiles `documents add` may try for one document; default `5`, at most `50` | `defaults` only |
@@ -50,7 +50,7 @@ before moving or deleting them.
 | `keep_successful_runs_for_days` | How many days a successful run stays; default `7` | `defaults` only |
 | `runs_size_limit_mb` | The most the run log may hold; the oldest successful runs go first; default `200` | `defaults` only |
 | `google_client_id` | Your own Google Desktop app's client ID, used by `session start` instead of WireCat's; its secret comes from `DRIVE_GOOGLE_CLIENT_SECRET`, never this file. Only you change it at a terminal: an agent over MCP is refused | A profile or `defaults` |
-| `picture_search` | `true` finds Drive images by what they show: sync downloads each image (up to 25 MB) and search returns `pictures`; default `false` | A profile only |
+| `picture_search` | `true` finds Drive images by what they show: sync downloads each image (up to 250 MB) and search returns `pictures`; default `false` | A profile only |
 | `transcripts` | Google Meet transcripts and Gemini notes: `include` imports them wherever they sit, `exclude` leaves them out even inside a chosen folder, `skip` or unset leaves them alone; see [usage](usage.md#meet-transcripts-and-gemini-notes) | A profile only |
 | `transcript_words` | The words in a document's name that make it a transcript, replacing the built-in list (`Transcript`, `Notes by Gemini` and their Russian and Spanish forms) | A profile only |
 | `models.memories.provider` | AI provider for explicitly requested memory extraction | A profile or `defaults` |
@@ -207,7 +207,7 @@ See [memory extraction](recipes.md#remember-a-source-backed-decision) for review
 
 ## Shared documents and messages
 
-`drive` uses the WireCat database that Memo, Telegram and MAX use. Imported documents can appear
+`drive` uses the WireCat database that `wcat`, Telegram and MAX use. Imported documents can appear
 in their local searches, with the Google URL and last Google edit time. A successful sync records
 the selected `drive` profile alongside its imported collection. `drive` search reads that selected
 Google account; combined searches in other tools can cover multiple stored sources.

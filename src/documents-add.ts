@@ -1,5 +1,5 @@
 import { CliError, isCliError } from "@wirecat/cli-base"
-import type { AddedSource, AddedSourceInput } from "@wirecat/cli-core/store/areas"
+import type { AddedSource, AddedSourceInput } from "@wirecat/cli-core"
 import {
   activeProfile,
   fileId,

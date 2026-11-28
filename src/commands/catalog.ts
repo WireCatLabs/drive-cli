@@ -1,5 +1,5 @@
-import { notLocalPaths } from "@wirecat/cli-core/cli"
-import { addDocumentCatalogCommands } from "@wirecat/cli-core/documents/cli"
+import { notLocalPaths } from "@wirecat/cli-core"
+import { addDocumentCatalogCommands } from "@wirecat/cli-core/documents"
 import type { Command } from "commander"
 import { catalogFiles } from "../catalog.js"
 import { activeProfile, fileId } from "../config.js"

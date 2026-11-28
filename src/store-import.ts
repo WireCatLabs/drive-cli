@@ -1,7 +1,7 @@
 import { readFileSync, statSync } from "node:fs"
 import { resolve } from "node:path"
 import { CliError } from "@wirecat/cli-base"
-import { applyDocumentTransfer, openStore, previewDocumentTransfer, storePath } from "@wirecat/cli-core/store"
+import { applyDocumentTransfer, openStore, previewDocumentTransfer, storePath } from "@wirecat/cli-core"
 import { activeProfile } from "./config.js"
 import { lockProfile } from "./profile-lock.js"
 import { readSnapshot, readState, saveState } from "./state.js"
@@ -47,7 +47,7 @@ export const checkStoreImport = async (
   source: string,
   bindings: Record<string, string>,
 ) => {
-  const { ensureSqlite } = await import("@wirecat/cli-core/sqlite-runtime")
+  const { ensureSqlite } = await import("@wirecat/cli-core/start")
   await ensureSqlite()
   const { state, options } = selection(env, name, source)
   const preview = await previewDocumentTransfer({ ...options, bindings })

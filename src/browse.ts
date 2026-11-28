@@ -1,6 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import type { ListBody } from "@wirecat/cli-core/cli"
-import { listOf } from "@wirecat/cli-core/cli"
+import { type ListBody, listOf } from "@wirecat/cli-core"
 import * as v from "valibot"
 import { FOLDER } from "./model.js"
 import { MAX_ENTRIES } from "./supported.js"

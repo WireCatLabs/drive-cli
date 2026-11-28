@@ -9,7 +9,7 @@ import {
   LOCAL_WRITE,
   modelCatalogueCommand,
   settingRows,
-} from "@wirecat/cli-core/cli"
+} from "@wirecat/cli-core"
 import { type Command, Option } from "commander"
 import {
   type Config,
@@ -260,7 +260,7 @@ export const installModelCommands = (program: Command, { env, output, streams, p
     })
   const download = async (kind: "text" | "image", id: string, acceptTerms: boolean) => {
     if (policyFlags().offline) throw offlineRefused("downloading a model needs the network")
-    const { downloadImageModel, downloadTextModel } = await import("@wirecat/cli-core/services")
+    const { downloadImageModel, downloadTextModel } = await import("@wirecat/cli-core")
     const progress = (line: string) => {
       if (!program.opts().quiet) streams.diagnostic(line)
     }
