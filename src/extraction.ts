@@ -2,8 +2,7 @@ import type { Complete } from "@wirecat/cli-core/documents"
 
 export { type Complete, extractMemories } from "@wirecat/cli-core/documents"
 
-import { resolveAISettings } from "@wirecat/cli-core/cli"
-import { modelGateway, modelTarget } from "@wirecat/cli-core/models"
+import { modelGateway, modelTarget, resolveAISettings } from "@wirecat/cli-core"
 import { readConfig } from "./config.js"
 
 export const memoryModel = (env: NodeJS.ProcessEnv, profile: string, signal?: AbortSignal): Complete => {

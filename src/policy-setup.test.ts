@@ -1,7 +1,7 @@
 import { mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { levelFor } from "@wirecat/cli-core/sends"
+import { levelFor } from "@wirecat/cli-core"
 import { expect, it } from "vitest"
 import { policySettings } from "./policy.js"
 import { fixture } from "./testing.js"

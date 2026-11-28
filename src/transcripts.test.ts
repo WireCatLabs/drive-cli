@@ -1,5 +1,5 @@
 import { captureStreams } from "@wirecat/cli-base"
-import { TRANSCRIPT_WORDS } from "@wirecat/cli-core/meetings"
+import { TRANSCRIPT_WORDS } from "@wirecat/cli-core"
 import { describe, expect, it, vi } from "vitest"
 import { readConfig, writeConfig } from "./config.js"
 import { SHEET } from "./model.js"

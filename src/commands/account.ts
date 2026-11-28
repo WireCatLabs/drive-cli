@@ -1,6 +1,6 @@
 import { join } from "node:path"
 import { annotate } from "@wirecat/cli-base/commands"
-import { type AccountRemoval, accountRemoveCommand, LOCAL_READ } from "@wirecat/cli-core/cli"
+import { type AccountRemoval, accountRemoveCommand, LOCAL_READ } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { application, configuration, paths, readConfig } from "../config.js"
 import { DRIVE_APP } from "../identity.js"

@@ -1,5 +1,5 @@
 import { captureStreams } from "@wirecat/cli-base"
-import { openStore } from "@wirecat/cli-core/store"
+import { openStore } from "@wirecat/cli-core"
 import { expect, it, vi } from "vitest"
 import { catalogFiles } from "./catalog.js"
 import { writeConfig } from "./config.js"

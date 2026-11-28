@@ -82,8 +82,8 @@ describe("released shared store and search", () => {
   it("describes a hit with the same link, title, edit time, kind and source name as cli-core's search", async () => {
     const f = fixture()
     const index = await openIndex(f.env)
-    const { openStore } = await import("@wirecat/cli-core/store")
-    const { searchNotes } = await import("@wirecat/cli-core/services")
+    const { openStore } = await import("@wirecat/cli-core")
+    const { searchNotes } = await import("@wirecat/cli-core")
     const store = await openStore({ path: f.env.MESSAGING_STORE as string, env: f.env })
     try {
       await index.registerProfile?.("personal", "synthetic-principal")
@@ -219,7 +219,7 @@ describe("released shared store and search", () => {
     } as unknown as Parameters<typeof indexOver>[2]
     const open = async () => {
       const f = fixture()
-      const { openStore } = await import("@wirecat/cli-core/store")
+      const { openStore } = await import("@wirecat/cli-core")
       const store = await openStore({ path: f.env.MESSAGING_STORE as string, env: f.env, command: "drive" })
       return { store, index: indexOver(store, f.env, embedder) }
     }

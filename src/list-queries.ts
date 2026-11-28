@@ -7,7 +7,7 @@ import {
   timezoneOf,
 } from "@wirecat/cli-base/query"
 import { isoTime } from "@wirecat/cli-base/standards"
-import { answerEntity, listQuery, queryTerms, typedQuery, withQuery } from "@wirecat/cli-core/cli"
+import { answerEntity, listQuery, queryTerms, typedQuery, withQuery } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import * as v from "valibot"
 

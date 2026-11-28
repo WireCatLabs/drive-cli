@@ -1,4 +1,4 @@
-import { addDocumentKnowledgeCommands, type DocumentKnowledgeCommands } from "@wirecat/cli-core/documents/cli"
+import { addDocumentKnowledgeCommands, type DocumentKnowledgeCommands } from "@wirecat/cli-core/documents"
 import type { Command } from "commander"
 import type { DocumentKnowledge } from "../knowledge.js"
 import { DRIVE_WORDS } from "./context.js"

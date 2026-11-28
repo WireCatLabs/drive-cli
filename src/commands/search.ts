@@ -1,4 +1,4 @@
-import { addDocumentSearchCommand } from "@wirecat/cli-core/documents/cli"
+import { addDocumentSearchCommand } from "@wirecat/cli-core/documents"
 import type { Command } from "commander"
 import { activeProfile, pictureSearch, transcriptsOf } from "../config.js"
 import { readState } from "../state.js"

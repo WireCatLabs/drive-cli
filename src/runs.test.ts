@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { captureStreams } from "@wirecat/cli-base"
-import { findRun, listRuns, providerEvent, readEvents, recordRuns, runsDirFor } from "@wirecat/cli-core/cli"
+import { findRun, listRuns, providerEvent, readEvents, recordRuns, runsDirFor } from "@wirecat/cli-core"
 import { Command } from "commander"
 import { OAuth2Client } from "google-auth-library"
 import { describe, expect, it } from "vitest"

@@ -1,7 +1,7 @@
 import { readFileSync, unlinkSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { captureStreams } from "@wirecat/cli-base"
-import { openStore } from "@wirecat/cli-core/store"
+import { openStore } from "@wirecat/cli-core"
 import { describe, expect, it, vi } from "vitest"
 import { activeProfile } from "./config.js"
 import { lockProfile } from "./profile-lock.js"

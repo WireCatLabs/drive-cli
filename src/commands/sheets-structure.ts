@@ -1,6 +1,6 @@
 import { CliError } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { itemOf } from "@wirecat/cli-core/cli"
+import { itemOf } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { jsonObject } from "../api-contract.js"
 import { fileId } from "../config.js"

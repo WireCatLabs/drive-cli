@@ -8,7 +8,7 @@ import {
   NO_EFFECTS,
   notLocalPaths,
   sharedCommandTemplate,
-} from "@wirecat/cli-core/cli"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { reviewedOverrides, SHELL_OVERRIDES } from "../contract-overrides.js"
 import { DRIVE_APP } from "../policy.js"

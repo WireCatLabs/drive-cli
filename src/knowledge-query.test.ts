@@ -1,5 +1,5 @@
 import { captureStreams, memoryKeyring } from "@wirecat/cli-base"
-import type { MessageStore } from "@wirecat/cli-core/store"
+import type { MessageStore } from "@wirecat/cli-core"
 import { Command } from "commander"
 import { describe, expect, it, vi } from "vitest"
 import { installKnowledgeCommands } from "./commands/knowledge.js"

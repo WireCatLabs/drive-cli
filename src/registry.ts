@@ -9,8 +9,8 @@ import {
   commandsDocument as sharedCommandsDocument,
 } from "@wirecat/cli-base/commands"
 import type { Effects } from "@wirecat/cli-base/standards"
-import { profileFree } from "@wirecat/cli-core/cli"
-import { DOCUMENT_UNTRUSTED } from "@wirecat/cli-core/documents/cli"
+import { profileFree } from "@wirecat/cli-core"
+import { DOCUMENT_UNTRUSTED } from "@wirecat/cli-core/documents"
 import type { Command } from "commander"
 import { VERSION } from "./version.js"
 

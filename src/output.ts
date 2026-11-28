@@ -1,4 +1,4 @@
-import { type ListBody, listOf } from "@wirecat/cli-core/cli"
+import { type ListBody, listOf } from "@wirecat/cli-core"
 
 // cli-core's snakeKeys has no keep-as-written option yet: provider dictionaries keep Google's spelling and
 // profile/model names are identifiers, so drive keeps its own until cli-core can be told which keys to leave.

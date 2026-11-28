@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { captureStreams, memoryKeyring } from "@wirecat/cli-base"
-import type { Level } from "@wirecat/cli-core/sends"
+import type { Level } from "@wirecat/cli-core"
 import { describe, expect, it, vi } from "vitest"
 import { readConfig, writeConfig } from "./config.js"
 import { callTool, mcpClient } from "./testing/mcp.js"

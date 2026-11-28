@@ -42,7 +42,6 @@ export const metadataOf = (file: drive_v3.Schema$File): FileMetadata => {
 
 const ENGINE_LABEL: Record<Engine, string> = {
   unpdf: "PDF",
-  mammoth: "Word",
   "word-extractor": "Word (.doc)",
   "@napi-rs/canvas": "scanned PDF",
   "defuddle/node": "web page",

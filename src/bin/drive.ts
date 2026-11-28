@@ -19,7 +19,7 @@ if (wcat.code !== undefined) {
   process.exitCode = wcat.code
 } else {
   const [{ startCli }, { REASONS }, { interactiveOf }] = await Promise.all([
-    import("@wirecat/cli-core/cli/start"),
+    import("@wirecat/cli-core/start"),
     import("../reasons.js"),
     import("../terminal.js"),
   ])

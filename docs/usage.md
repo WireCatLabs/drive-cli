@@ -61,14 +61,14 @@ alone does not add it to local search. Search needs an import; an export is opti
 | Native Google Sheet | Exports the workbook as `.xlsx` and reads every sheet | Each sheet is a heading; each row reads as `Row 2: Column: value`, with the first row as column names when it is a text header |
 | Uploaded PDF, Word (`.docx`, `.doc`), Excel (`.xlsx`), PowerPoint (`.pptx`), OpenDocument (`.odt`, `.ods`, `.odp`), RTF, HTML, EPUB, CSV or TSV | Downloads and reads the text | Document and slide text, every Excel sheet, CSV rows. A file skipped as an unsupported type before is read on the next sync |
 | Scanned PDF without a text layer, JPEG, PNG or WebP picture | Read by OCR, as `read_scans` says: on this computer by default. A file over 20 pages, or a picture over 25 MB, is saved by name with the reason | Text can be searched and exported. With `read_scans` set to `off`, found by its name only. See [scans and pictures](#scans-and-pictures) |
-| Images, with `picture_search` on | Saved by name, then downloaded (up to 25 MB, only where Google allows downloads) and given a picture vector; the file is not kept | Found by what it shows, in `pictures`; see [picture search](search.md#search-images-by-what-they-show) |
+| Images, with `picture_search` on | Saved by name, then downloaded (up to 250 MB, only where Google allows downloads) and given a picture vector; the file is not kept | Found by what it shows, in `pictures`; see [picture search](search.md#search-images-by-what-they-show) |
 | Native Google Slides, `.ppt`, `.xlsm`, other images (TIFF, HEIC, with `picture_search` off), audio, video, JSON or code | Saved by name with the reason | No extraction or transcription. Found by its name |
 | Drive shortcut | Skipped | Target is not followed through the shortcut |
 | Download restricted by Google | Saved by name with the reason | Metadata access does not guarantee content access; found by its name |
 
 `drive personal config set picture_search true` turns picture search on for one profile (see
 [configuration](configuration.md)). The next `drive personal sync` then downloads each image once, and the sync
-output counts them in `pictures`. `pictures_too_large` counts images over 25 MB, which stay name-only.
+output counts them in `pictures`. `pictures_too_large` counts images over 250 MB, which stay name-only.
 `pictures_skipped` says the picture model is not downloaded; the rest of the sync still finishes, and the
 images are picked up by a later sync once the model is there.
 

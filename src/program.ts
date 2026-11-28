@@ -26,6 +26,9 @@ import {
   inRun,
   itemOf,
   LOCAL_READ,
+  levelFor,
+  newOperationId,
+  oauthClientReport,
   outputFor,
   overrideSharedContract,
   type ProgramDefinition,
@@ -37,10 +40,8 @@ import {
   run as runShared,
   runsCommand,
   skillCommand,
-} from "@wirecat/cli-core/cli"
-import { oauthClientReport } from "@wirecat/cli-core/constants"
+} from "@wirecat/cli-core"
 import { fileVersions } from "@wirecat/cli-core/documents"
-import { levelFor, newOperationId } from "@wirecat/cli-core/sends"
 import type { Command } from "commander"
 import { validateRequest } from "./api-contract.js"
 import { apiMethod } from "./api-methods.js"
