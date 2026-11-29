@@ -61,7 +61,8 @@ const run = async (env: NodeJS.ProcessEnv, args: string[]) => {
   return JSON.parse(streams.stdout.join(""))
 }
 
-describe("explicit profile store import", () => {
+// Each case copies and reopens real stores; under a busy CI runner one took 6.3 s against the 5 s default.
+describe("explicit profile store import", { timeout: 30_000 }, () => {
   it("previews without changing files, then copies annotations and rewrites the checkpoint with new references", async () => {
     const f = await legacy()
     const target = await openStore({ path: f.env.MESSAGING_STORE, env: f.env, command: "drive" })
