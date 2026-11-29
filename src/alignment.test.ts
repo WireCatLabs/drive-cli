@@ -413,13 +413,19 @@ describe("MCP marks missing Google grants unavailable", () => {
       )
     return mcpClient({ env: f.env, keyring })
   }
+  // An allowed match leaves availability out; one that asks first still shows it, with available: true.
+  const expectOffered = async (client: Parameters<typeof callTool>[0], command: string) => {
+    const found = await availabilityOf(client, command)
+    expect(found, command).toBeDefined()
+    expect((found?.availability ?? { available: true }) as object, command).toMatchObject({ available: true })
+  }
   const GATED = ["api drive-files-delete", "sheets update", "api driveactivity-activity-query", "api drive-apps-list"]
 
   it("keeps Google writes, activity and apps visible with reasons for missing grants", async () => {
     for (const scope of [READ_SCOPE, "none"]) {
       const { client, close } = await serving(scope)
       try {
-        expect(await availabilityOf(client, "api drive-files-get")).toMatchObject({ availability: { available: true } })
+        await expectOffered(client, "api drive-files-get")
         expect(await availabilityOf(client, "facts reverse")).toBeDefined()
         expect(await availabilityOf(client, "memories extract")).toBeDefined()
         for (const command of GATED)
@@ -439,8 +445,7 @@ describe("MCP marks missing Google grants unavailable", () => {
   it("offers each group once its grant is there", async () => {
     const { client, close } = await serving([WRITE_SCOPE, ACTIVITY_SCOPE, APPS_SCOPE].join(" "))
     try {
-      for (const command of ["api drive-files-get", ...GATED])
-        expect(await availabilityOf(client, command), command).toMatchObject({ availability: { available: true } })
+      for (const command of ["api drive-files-get", ...GATED]) await expectOffered(client, command)
     } finally {
       await close()
     }
@@ -449,9 +454,7 @@ describe("MCP marks missing Google grants unavailable", () => {
   it("assumes nothing when the saved sign-in does not name its scopes", async () => {
     const { client, close } = await serving()
     try {
-      expect(await availabilityOf(client, "api drive-files-delete")).toMatchObject({
-        availability: { available: true },
-      })
+      await expectOffered(client, "api drive-files-delete")
     } finally {
       await close()
     }

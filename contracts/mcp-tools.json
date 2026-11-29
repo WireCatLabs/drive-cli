@@ -93,6 +93,9 @@
         "query": {
           "description": "words that describe the task",
           "type": "string"
+        },
+        "schema": {
+          "type": "boolean"
         }
       },
       "required": [],
