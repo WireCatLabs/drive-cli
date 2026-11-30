@@ -23,6 +23,10 @@ it("sync catalogs folders and unreadable files before downloading text, retainin
     await index.knowledge?.tags("synthetic-principal", folder?.ref ?? "", "add", ["work"])
     await sync(f.source, index, f.env, "default", 10)
     expect((await index.catalog?.get("synthetic-principal", "doc-b"))?.content).toBe("indexed")
+    const synced = (await index.search("synthetic-principal", "decision", { limit: 10, offset: 0, exact: true })) as {
+      hits: { ref: string }[]
+    }
+    expect(synced.hits.map((hit) => hit.ref)).toContain((await index.catalog?.get("synthetic-principal", "doc-b"))?.ref)
     expect((await index.catalog?.get("synthetic-principal", "root"))?.ref).toBe(folder?.ref)
     expect(await index.knowledge?.tags("synthetic-principal", folder?.ref ?? "", "list")).toContain("work")
     expect(await index.catalog?.get("other-principal", "root")).toBeUndefined()
@@ -54,6 +58,7 @@ it("keeps indexed content when importing only metadata, scopes identical ids and
     expect((await index.catalog?.list("synthetic-principal", { parent: "nested", person: "rin" }))?.items).toHaveLength(
       1,
     )
+    await index.upkeep?.()
     const found = (await index.search("synthetic-principal", "decision", { limit: 10, offset: 0, exact: true })) as {
       hits: { ref: string }[]
     }

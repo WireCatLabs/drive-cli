@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**288 ✅ · 973 ⛔ · 0 ❌** — 222 commands, 1039 options.
+**289 ✅ · 974 ⛔ · 0 ❌** — 223 commands, 1040 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -77,6 +77,8 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `store check` |  | ✅ |  |
 | `store import` |  | ✅ |  |
 | `store import` | `--fingerprint` | ✅ |  |
+| `store migrate` |  | ✅ |  |
+| `store migrate` | `--no-backup` | ⛔ | cli-core's storeMigrateCommand; its store-maintenance tests skip and take the backup |
 | `documents list` |  | ✅ |  |
 | `documents list` | `--limit` | ✅ |  |
 | `documents list` | `--page` | ✅ |  |

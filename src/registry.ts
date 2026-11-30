@@ -54,6 +54,7 @@ export const ANY_PROFILE_COMMANDS = new Set([
   "config migrate",
   "session list",
   "store info",
+  "store migrate",
 ])
 
 const PROFILE_FREE_COMMANDS = new Set([...ACCOUNT_FREE_COMMANDS, ...ANY_PROFILE_COMMANDS])

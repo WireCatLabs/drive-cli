@@ -23,6 +23,11 @@ const SHARED_REPORTS = "cli-core's appDoctorCommand; its app-mcp-command test cr
 const SHARED_GLOBAL = "cli-core's global option, read by its program; its program tests drive it"
 
 export const UNTESTED: { command: string; option?: string; reason: string }[] = [
+  {
+    command: "store migrate",
+    option: "--no-backup",
+    reason: "cli-core's storeMigrateCommand; its store-maintenance tests skip and take the backup",
+  },
   { command: "doctor reports show", reason: SHARED_REPORTS },
   { command: "doctor reports create", reason: SHARED_REPORTS },
   { command: "doctor reports create", option: "--run", reason: SHARED_REPORTS },

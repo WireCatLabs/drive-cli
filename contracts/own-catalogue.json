@@ -4,6 +4,7 @@
   "store info": "read",
   "store check": "read",
   "store import": "write",
+  "store migrate": "write",
   "documents get": "read",
   "documents check": "read",
   "documents create": "write",

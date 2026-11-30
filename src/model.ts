@@ -105,5 +105,7 @@ export interface DocumentIndex {
     options: { limit: number; offset: number; exact: boolean; pictures?: boolean },
   ): Promise<unknown>
   embed(max: number): Promise<unknown>
+  /** A sync's last step: the word indexes of what it saved, since a search never builds them. */
+  upkeep?(): Promise<unknown>
   close(): Promise<void>
 }
