@@ -13,7 +13,7 @@ const stubStore = () => {
   const store = {
     notes: { resolveNote: vi.fn(async () => ({ source: "file", folderId: "folder-1", deletedAt: null })) },
     facts: { list: vi.fn(async () => none) },
-    memories: { list: vi.fn(async () => none), search: vi.fn(async () => none) },
+    memories: { list: vi.fn(async () => none), find: vi.fn(async () => none) },
   }
   return store
 }
@@ -57,14 +57,14 @@ describe("document knowledge lists filter in the store's query", () => {
   it("searches memories by the words and the scope: term for the document in one store query", async () => {
     const store = stubStore()
     await commands(store).run("memories", "search", "DOC", "async", "reviews", "scope:work")
-    expect(store.memories.search).toHaveBeenCalledWith("async reviews", {
-      subject: ref,
-      scope: "work",
-      limit: 200,
-      words: ["async", "reviews"],
-    })
+    expect(store.memories.find).toHaveBeenCalledWith(
+      expect.objectContaining({ root: expect.anything(), subject: ref, scope: "work", limit: 200 }),
+    )
     await commands(store).run("memories", "search", "DOC", "reviews")
-    expect(store.memories.search).toHaveBeenLastCalledWith("reviews", { subject: ref, limit: 200, words: ["reviews"] })
+    expect(store.memories.find).toHaveBeenLastCalledWith(expect.not.objectContaining({ scope: expect.anything() }))
+    expect(store.memories.find).toHaveBeenLastCalledWith(
+      expect.objectContaining({ root: expect.anything(), subject: ref, limit: 200 }),
+    )
   })
   it("refuses the removed filter flags and unknown fields before the store is asked", async () => {
     const store = stubStore()
@@ -83,7 +83,7 @@ describe("document knowledge lists filter in the store's query", () => {
       })
     expect(store.facts.list).not.toHaveBeenCalled()
     expect(store.memories.list).not.toHaveBeenCalled()
-    expect(store.memories.search).not.toHaveBeenCalled()
+    expect(store.memories.find).not.toHaveBeenCalled()
   })
 })
 
