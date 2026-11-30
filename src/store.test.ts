@@ -23,6 +23,7 @@ describe("released shared store and search", () => {
         meaning_skipped: "this Google account has no imported sources",
       })
       await index.save("synthetic-principal", content(file("snake-test")), "fixture-hash")
+      await index.upkeep?.()
       const found = await index.search("synthetic-principal", "budget", { limit: 5, offset: 0, exact: true })
       expect(found).toMatchObject({
         has_more: false,
@@ -64,6 +65,7 @@ describe("released shared store and search", () => {
       const first = await index.save("synthetic-principal", content(file("doc-a")), "hash-one")
       const second = await index.save("synthetic-principal", content({ ...file("doc-a"), name: "Renamed" }), "hash-one")
       expect(second).toBe(first)
+      await index.upkeep?.()
       const found = (await index.search("synthetic-principal", "budget", { limit: 10, offset: 0, exact: true })) as {
         hits: { ref: string; title: string; url: string }[]
       }
@@ -71,6 +73,7 @@ describe("released shared store and search", () => {
       expect(found.hits[0]?.title).toBe("Renamed")
       expect(found.hits[0]?.url).toBe(file("doc-a").url)
       await index.remove("synthetic-principal", "doc-a")
+      await index.upkeep?.()
       const gone = (await index.search("synthetic-principal", "budget", { limit: 10, offset: 0, exact: true })) as {
         hits: unknown[]
       }
@@ -121,6 +124,7 @@ describe("released shared store and search", () => {
         "hash",
       )
       await index.save("synthetic-principal", content(file("doc-a")), "hash-two")
+      await index.upkeep?.()
       const found = (await index.search("synthetic-principal", "passport", { limit: 10, offset: 0, exact: true })) as {
         hits: { ref: string; url: string; not_read: string | null }[]
       }
@@ -152,6 +156,7 @@ describe("released shared store and search", () => {
           content({ ...file(`short-${i}`), name: `Note ${i}` }, "zebra harbor zebra harbor zebra harbor"),
           `hash-short-${i}`,
         )
+      await index.upkeep?.()
       const found = (await index.search("synthetic-principal", "zebra harbor", {
         limit: 20,
         offset: 0,
@@ -190,6 +195,7 @@ describe("released shared store and search", () => {
     const index = await openIndex(fixture().env)
     try {
       const ref = await index.save("synthetic-principal", sheet, "hash")
+      await index.upkeep?.()
       const found = (await index.search("synthetic-principal", "кровати", { limit: 10, offset: 0, exact: true })) as {
         hits: { ref: string; tabs: { title: string }[] }[]
       }

@@ -134,6 +134,7 @@ export const sync = async (
       state.linkedThrough = started
       saveState(env, name, state)
     }
+    await index.upkeep?.()
     return result
   } finally {
     await lock.release()

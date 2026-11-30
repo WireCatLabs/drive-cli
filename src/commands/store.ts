@@ -1,6 +1,7 @@
 import { annotate } from "@wirecat/cli-base/commands"
-import { itemOf, LOCAL_READ, LOCAL_WRITE, storeInfo } from "@wirecat/cli-core"
+import { itemOf, LOCAL_READ, LOCAL_WRITE, storeInfo, storeMigrateCommand } from "@wirecat/cli-core"
 import type { Command } from "commander"
+import { DRIVE_APP } from "../identity.js"
 import { examples } from "../registry.js"
 import { checkStoreImport, importStore, transferBindings } from "../store-import.js"
 import type { CommandContext } from "./context.js"
@@ -44,4 +45,6 @@ export const installStoreCommands = (program: Command, context: CommandContext) 
   ).action(async (source: string, bindings: string | undefined, args: { fingerprint: string }) =>
     output(itemOf(await importStore(env, selected(), source, args.fingerprint, transferBindings(bindings)))),
   )
+  // A search never builds its indexes (cli-core 3.6.0): after an upgrade, `search all` names this as the next step.
+  store.addCommand(examples(storeMigrateCommand({ app: DRIVE_APP }), ["drive store migrate --json"]))
 }

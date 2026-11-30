@@ -518,6 +518,24 @@ drive <profile> store import <source> [bindings] [options]
 
 **Example:** `drive personal store import /path/to/previous.db --fingerprint HASH --offline`
 
+### `drive store migrate`
+
+bring the store up to this build's schema, then normalize, index and stem the messages and notes stored before it
+
+This command changes local state.
+
+```sh
+drive store migrate [options]
+```
+
+| Option | What it does |
+|---|---|
+| `--no-backup` | migrate even when no rollback copy can be written; older tools then cannot open the store again. |
+
+**Returns:** store migration — path, exists, from, to, normalized, indexed, terms, stemmed, and 2 more; every field: drive commands info store migrate
+
+**Example:** `drive store migrate --json`
+
 ## `drive documents`
 
 read imported documents and Google Docs
@@ -1223,7 +1241,7 @@ drive <profile> memories search <document> <query>
 
 **Returns:** memory — ref, id, kind, text, subject, author, model, confidence, and 13 more; every field: drive commands info memories search
 
-**Example:** `drive personal memories search DOC_ID reviews scope:work`, `drive personal memories search DOC_ID "async reviews"`
+**Example:** `drive personal memories search DOC_ID reviews scope:work`, `drive personal memories search DOC_ID 'reviews OR retros -weekly'`
 
 ### `drive memories extract`
 

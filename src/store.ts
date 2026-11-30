@@ -83,6 +83,11 @@ export const indexOver = (
       const subjects = (await store.notes.links({ from: synced, kind: "about" })).flatMap((link) => link.to ?? [])
       return { note: await store.notes.note(synced), created: false, duplicateOf: synced, kept: null, subjects }
     },
+    upkeep: () => {
+      // cli-core's own syncs spend 2 s here (AFTER_SYNC_MS); `store migrate` and `serve` build the rest.
+      const end = Date.now() + 2000
+      return store.searchIndex.upkeep({ until: () => Date.now() >= end })
+    },
     linkMessages: (documents, since) => store.notes.linkMessages({ documents, ...(since ? { since } : {}) }),
     knowledge: documentKnowledge(store, async (principal) => (await folder(principal, false))?.id),
     openPictures: async () => {

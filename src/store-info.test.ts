@@ -35,3 +35,11 @@ it("says the store is drive's own schema once drive has opened it", async () => 
   expect(answer.schema).toMatchObject({ reason: "current", upgrade: null })
   expect(answer.schema.version).toBe(answer.schema.speaks)
 })
+
+it("store migrate runs with no profile and answers what the search indexes took in", async () => {
+  const env = environment()
+  await (await openStore({ path: env.MESSAGING_STORE, env, command: "drive" })).close()
+  const streams = captureStreams()
+  await createProgram({ env, streams }).parseAsync(["store", "migrate", "--json"], { from: "user" })
+  expect(JSON.parse(streams.stdout.join("")).item).toMatchObject({ exists: true, upkeep: expect.any(Object) })
+})
