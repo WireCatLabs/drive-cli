@@ -1,9 +1,10 @@
 ---
 name: drive-cli
 description: >-
-  Read the owner's chosen Google Drive folders offline with drive, a WireCat CLI: Docs, Sheets, PDF and docx as local
-  text, with tags, notes, memories, editors and history. Use when a question needs what a Drive document says or who
-  changed it, or to tag, note or edit one when asked; not for files outside the imported folders.
+  The owner's chosen Google Drive folders through drive, a WireCat CLI: import Docs, Sheets, PDF and docx as text,
+  see who changed a document, and tag, note or edit one when asked. To find or read what a document says (even when
+  the question names Google Drive), start with `wcat search all`; drive's own search and reads are the fallback when
+  wcat is not installed.
 metadata:
   openclaw:
     requires:
@@ -29,8 +30,9 @@ yourself; if none is given, run a command without one and read the profiles the 
 
 ## Typical flow
 
-1. `drive personal status` shows what is imported and pending; `drive personal sync --embed` brings it up to date.
-2. Find the document: `drive personal search "words"`. Each hit has its Google URL; cite it.
+1. Find the document: `wcat search all '<a few key words>' --compact`. Without wcat: `drive personal search
+   "words"`. Each hit has its Google URL; cite it.
+2. `drive personal status` shows what is imported and pending; `drive personal sync --embed` brings it up to date.
 3. Read it: `drive personal documents show <doc>` (text and tabs) or `documents context <doc>` (with tags, notes,
    memories and editors). `<doc>` is the document id or a hit's `document:<n>` ref.
 4. What changed: `drive personal changes --since 1d`; earlier versions: `documents history <doc>`, `--revision N`.
