@@ -58,7 +58,6 @@ export const FIRST_SCREEN: FirstScreen = {
     { command: "activities list <doc>", does: "who did what (needs --grant activity)" },
     { command: "memories extract <doc>", does: "memories with exact quotes, proposed by a model" },
     { command: "documents export <doc>", does: "Markdown in a new file (--output); never overwrites" },
-    { command: "--read-only …", does: "this run refuses every change" },
   ],
   start: "drive personal session start",
 }

@@ -13,7 +13,6 @@ What you can do:
   activities list <doc>     who did what (needs --grant activity)
   memories extract <doc>    memories with exact quotes, proposed by a model
   documents export <doc>    Markdown in a new file (--output); never overwrites
-  --read-only …             this run refuses every change
 
 Works with:
   tg                        Telegram in the same local store: search, review and tasks offline
