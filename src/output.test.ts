@@ -44,13 +44,6 @@ describe("answers", () => {
     expect(answer.missing[0].field).toBe("files")
   })
 
-  it("pages activities list by Google's token", async () => {
-    const call = async () => ({ nextPageToken: "more", activities: [{ timestamp: "2026-01-01T00:00:00Z" }] })
-    const answer = await drive(call, "activities", "list", "doc-a", "--json")
-    expect(answer.items).toEqual([{ timestamp: "2026-01-01T00:00:00Z" }])
-    expect(answer.page.next_cursor).toBe("more")
-  })
-
   it("keeps only the chosen fields of each listed file", async () => {
     const call = async () => ({ files: [{ id: "doc-a", name: "Plan", mimeType: "text/plain" }] })
     const answer = await drive(call, "files", "list", "--json=id,name")
@@ -70,6 +63,16 @@ describe("times at the edges", () => {
   afterEach(() => {
     if (zone === undefined) delete process.env.TZ
     else process.env.TZ = zone
+  })
+
+  it("pages activities list by Google's token", async () => {
+    process.env.TZ = "Asia/Vladivostok"
+    const call = async () => ({ nextPageToken: "more", activities: [{ timestamp: "2026-01-01T00:00:00Z" }] })
+    const answer = await drive(call, "activities", "list", "doc-a", "--json")
+    expect(answer.items).toEqual([
+      { timestamp: "2026-01-01T00:00:00Z", timestamp_local: "2026-01-01T10:00:00.000+10:00" },
+    ])
+    expect(answer.page.next_cursor).toBe("more")
   })
 
   it("sends timestamp offsets as UTC and interprets date bounds in the query zone", async () => {
