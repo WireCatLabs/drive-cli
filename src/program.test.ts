@@ -3,7 +3,7 @@ import { join } from "node:path"
 import { captureStreams } from "@wirecat/cli-base"
 import { flatten, parseCommandsDocument } from "@wirecat/cli-base/commands"
 import { type RunOptions, run } from "@wirecat/cli-core"
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it, onTestFinished, vi } from "vitest"
 import { FOLDER } from "./model.js"
 import { definition } from "./program.js"
 
@@ -110,6 +110,10 @@ describe("standalone command workflow", () => {
     expect(await exitOf("documents", "export", "doc-a", "--output", join(f.directory, "again.md"))).toBe(0)
   })
   it("asks Google once whether a stored document changed, and says what to run when it did", async () => {
+    vi.stubEnv("TZ", "Asia/Vladivostok")
+    onTestFinished(() => {
+      vi.unstubAllEnvs()
+    })
     const f = fixture()
     const stored = "2026-10-01T10:00:00.000Z"
     f.source.content = async (id) => content({ ...file(id), modifiedAt: stored })
@@ -136,7 +140,9 @@ describe("standalone command workflow", () => {
       id: "doc-a",
       changed: false,
       remote_modified_at: stored,
+      remote_modified_at_local: "2026-10-01T20:00:00.000+10:00",
       local_modified_at: stored,
+      local_modified_at_local: "2026-10-01T20:00:00.000+10:00",
     })
     expect(same.body.meta.complete).toBe(true)
     expect(same.body.missing).toBeUndefined()

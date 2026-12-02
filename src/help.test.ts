@@ -46,7 +46,7 @@ describe("help without a profile or an account", () => {
   }, 30_000)
 
   it("lists the commands by section as text, and as data with --json", async () => {
-    expect(await run(["commands"])).toMatch(/^drive commands, by section/)
+    expect(await run(["commands"])).toMatch(/^drive has \d+ commands, too many for one list\. Its groups, by section:/)
     expect(JSON.parse(await run(["commands", "--json"])).cli).toBe("drive")
   })
 

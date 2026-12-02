@@ -466,7 +466,7 @@ drive <profile> transcripts list [query]
 |---|---|---|
 | `query` | optional | field:value terms that narrow the list — the fields are below. |
 
-**Returns:** drive transcript — id, name, url, owned_by_me, modified_at; every field: drive commands info transcripts list
+**Returns:** drive transcript — id, name, url, owned_by_me, modified_at, modified_at_local; every field: drive commands info transcripts list
 
 **Example:** `drive personal transcripts list --json`, `drive personal transcripts list owned_by_me:false`
 
@@ -1041,7 +1041,7 @@ drive <profile> notes add <document> <text> [options]
 |---|---|
 | `--title <title>` | a title for the note. |
 
-**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 15 more; every field: drive commands info notes add
+**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 18 more; every field: drive commands info notes add
 
 **Next usually:** `drive notes show <document> <note>`, `drive notes edit <document> <note> <text>`, `drive notes remove <document> <note>`
 
@@ -1065,7 +1065,7 @@ drive <profile> notes list <document> [query] [options]
 | `--limit <n>` | how many notes to return. Default: `50`. |
 | `--page <n>` | which page to return. Default: `1`. |
 
-**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 15 more; every field: drive commands info notes list
+**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 18 more; every field: drive commands info notes list
 
 **Next usually:** `drive notes show <document> <note>`, `drive notes edit <document> <note> <text>`, `drive notes remove <document> <note>`
 
@@ -1084,7 +1084,7 @@ drive <profile> notes show <document> <note>
 | `document` | required | Google file or folder id or URL in the local catalog, or a document:<n> ref. |
 | `note` | required | note:<id> reference, as notes list prints it. |
 
-**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 15 more; every field: drive commands info notes show
+**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 18 more; every field: drive commands info notes show
 
 **Next usually:** `drive notes edit <document> <note> <text>`, `drive notes remove <document> <note>`
 
@@ -1110,7 +1110,7 @@ drive <profile> notes edit <document> <note> <text> [options]
 |---|---|
 | `--revision <n>` | revision from notes show; a newer note is not overwritten. |
 
-**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 15 more; every field: drive commands info notes edit
+**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 18 more; every field: drive commands info notes edit
 
 **Next usually:** `drive notes show <document> <note>`, `drive notes remove <document> <note>`
 
@@ -1177,7 +1177,7 @@ drive <profile> memories list <document> [query] [options]
 |---|---|
 | `--limit <n>` | how many memories to return. Default: `50`. |
 
-**Returns:** memory — ref, id, kind, text, subject, author, model, confidence, and 13 more; every field: drive commands info memories list
+**Returns:** memory — ref, id, kind, text, subject, author, model, confidence, and 16 more; every field: drive commands info memories list
 
 **Example:** `drive personal memories list DOC_ID scope:work`, `drive personal memories list DOC_ID kind:preference status:confirmed`
 
@@ -1243,7 +1243,7 @@ drive <profile> memories search <document> <query>
 | `document` | required | Google file or folder id or URL in the local catalog, or a document:<n> ref. |
 | `query` | required | words to look for, and scope:personal or scope:work — the fields are below. |
 
-**Returns:** memory — ref, id, kind, text, subject, author, model, confidence, and 13 more; every field: drive commands info memories search
+**Returns:** memory — ref, id, kind, text, subject, author, model, confidence, and 16 more; every field: drive commands info memories search
 
 **Example:** `drive personal memories search DOC_ID reviews scope:work`, `drive personal memories search DOC_ID 'reviews OR retros -weekly'`
 
@@ -1314,7 +1314,7 @@ drive <profile> facts list <document> [query] [options]
 |---|---|
 | `--limit <n>` | how many facts to return. Default: `50`. |
 
-**Returns:** fact — ref, id, kind, text, status, project, subject, occurred_at, and 14 more; every field: drive commands info facts list
+**Returns:** fact — ref, id, kind, text, status, project, subject, occurred_at, and 17 more; every field: drive commands info facts list
 
 **Example:** `drive personal facts list DOC_ID status:proposed`, `drive personal facts list DOC_ID kind:decision`
 
@@ -3779,7 +3779,7 @@ drive <profile> files list [query] [options]
 | `--parent <id>` | only the files directly inside this folder id. |
 | `--timezone <zone>` | zone for query dates without an offset. |
 
-**Returns:** drive remote file — id, name, trashed, modified_time, created_time, viewed_by_me_time; every field: drive commands info files list
+**Returns:** drive remote file — id, name, trashed, modified_time, modified_time_local, created_time, created_time_local, viewed_by_me_time, and 1 more; every field: drive commands info files list
 
 **Example:** `drive personal files list --parent FOLDER_ID`, `drive personal files list 'name:"Example plan"' --limit 20`
 
@@ -4055,7 +4055,7 @@ drive <profile> activities list <file> [query] [options]
 | `--limit <n>` | how many items one page holds. Default: `100`. |
 | `--cursor <cursor>` | continue from page.next_cursor of the previous answer. |
 
-**Returns:** drive remote activity — timestamp; every field: drive commands info activities list
+**Returns:** drive remote activity — timestamp, timestamp_local; every field: drive commands info activities list
 
 **Example:** `drive personal activities list FILE_ID`
 
@@ -4615,7 +4615,7 @@ drive runs list [query] [options]
 | `--limit <n>` | how many to show. |
 | `--page <n>` | which page, starting at 1. |
 
-**Returns:** run — run_id, command, started_at, status, cli_version, profile, completed_at, requests, and 23 more; every field: drive commands info runs list
+**Returns:** run — run_id, command, started_at, status, cli_version, profile, started_at_local, completed_at, and 25 more; every field: drive commands info runs list
 
 **Example:** `drive runs list --limit 10`
 
@@ -4635,7 +4635,7 @@ drive runs show <run-id> [options]
 |---|---|
 | `--problems` | only failed responses, warnings and crashes. |
 
-**Returns:** run details — run_id, command, started_at, status, cli_version, directory, event_count, events, and 22 more; every field: drive commands info runs show
+**Returns:** run details — run_id, command, started_at, status, cli_version, directory, event_count, events, and 24 more; every field: drive commands info runs show
 
 **Example:** `drive runs show run-101`
 
