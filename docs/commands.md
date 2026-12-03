@@ -1041,7 +1041,7 @@ drive <profile> notes add <document> <text> [options]
 |---|---|
 | `--title <title>` | a title for the note. |
 
-**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 18 more; every field: drive commands info notes add
+**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 19 more; every field: drive commands info notes add
 
 **Next usually:** `drive notes show <document> <note>`, `drive notes edit <document> <note> <text>`, `drive notes remove <document> <note>`
 
@@ -1065,7 +1065,7 @@ drive <profile> notes list <document> [query] [options]
 | `--limit <n>` | how many notes to return. Default: `50`. |
 | `--page <n>` | which page to return. Default: `1`. |
 
-**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 18 more; every field: drive commands info notes list
+**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 19 more; every field: drive commands info notes list
 
 **Next usually:** `drive notes show <document> <note>`, `drive notes edit <document> <note> <text>`, `drive notes remove <document> <note>`
 
@@ -1084,7 +1084,7 @@ drive <profile> notes show <document> <note>
 | `document` | required | Google file or folder id or URL in the local catalog, or a document:<n> ref. |
 | `note` | required | note:<id> reference, as notes list prints it. |
 
-**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 18 more; every field: drive commands info notes show
+**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 19 more; every field: drive commands info notes show
 
 **Next usually:** `drive notes edit <document> <note> <text>`, `drive notes remove <document> <note>`
 
@@ -1110,7 +1110,7 @@ drive <profile> notes edit <document> <note> <text> [options]
 |---|---|
 | `--revision <n>` | revision from notes show; a newer note is not overwritten. |
 
-**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 18 more; every field: drive commands info notes edit
+**Returns:** note — ref, id, source, folder_id, path, title, text, revision, and 19 more; every field: drive commands info notes edit
 
 **Next usually:** `drive notes show <document> <note>`, `drive notes remove <document> <note>`
 
