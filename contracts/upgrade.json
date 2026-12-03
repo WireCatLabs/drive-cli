@@ -85,6 +85,7 @@
       "args": ["doctor", "--json"],
       "exit": 0,
       "stream": "stdout",
+      "diagnosticPattern": "^(for AI agents: the drive-cli skill [^\\n]*\\n)?$",
       "kind": "json",
       "json": { "item": { "config": { "found": true, "issues": [] }, "profiles": ["default", "work"] } }
     }
