@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.81.4 — 03.12.2026
+
+### Fixed
+
+- **Built on @wirecat/cli-core 3.9.0 and @wirecat/cli-base 3.2.1** (were 3.6.2 and 3.1.4).
+- **Times show in your own time zone, with the offset**, such as `2026-01-15 00:30 +01:00`, from cli-core. A `--json`
+  answer keeps every UTC field and adds `<field>_local` beside it, such as `remote_modified_at_local` in
+  `drive documents check`, with the zone in `meta.timezone`.
+- **`drive commands` lists the groups by section** with how many commands each holds, since drive has too many
+  commands for one list.
+- **Built on @wirecat/cli-core 3.6.2** (was 3.6.0).
+- **`drive memories search DOC_ID` finds a memory by some words of a question**, ranked by bm25, with `OR`, `-word`
+  and phrases, as every other source searches (cli-core #3516, #3521).
+- **A search reads a store an older drive left as it is.** It no longer builds the version 82 indexes first;
+  `drive store migrate` or the next sync builds them (cli-core #3519).
+- **The skill's description sends every read and search to `wcat search all`**, even when the question names Google
+  Drive; `drive`'s own search and reads are the fallback when wcat is not installed. The typical flow starts with
+  `wcat search all`. In a test, an agent picked a skill by its description and never tried wcat.
+- **The agent skill starts with `wcat search all`** and follows the typical flow, boundaries and common mistakes.
+  Editing Google files and MCP moved to `drive skill show changing`. Agents search with wcat first and use `drive`'s
+  own search when wcat is not installed.
+- **`drive --help` lists eight tasks**, without the `--read-only` line, which was not a task.
+
 ## 0.81.3 — 30.11.2026
 
 ### Added
