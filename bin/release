@@ -57,15 +57,16 @@ last_run() {
 previous=$(last_run)
 gh workflow run release.yml --ref main
 run=""
-for _ in $(seq 30); do
+# Every WireCat session shares one GitHub API limit: ask at most every 30 s.
+for _ in $(seq 3); do
   run=$(last_run)
   [ -n "$run" ] && [ "$run" != "$previous" ] && break
   run=""
-  sleep 2
+  sleep 30
 done
 [ -n "$run" ] || { echo "release dispatch not found; check GitHub Actions" >&2; exit 1; }
 watch_release() {
-  while ! gh run watch "$run" --exit-status; do
+  while ! gh run watch "$run" --interval 60 --exit-status; do
     # GitHub can interrupt a watcher with HTTP 500 while publication continues.
     release_state=$(gh run view "$run" --json status,conclusion --jq '.status + ":" + .conclusion' 2>/dev/null || true)
     case "$release_state" in
