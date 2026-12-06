@@ -85,7 +85,7 @@ describe("durable source sync", () => {
     )
     const streams = captureStreams()
     await testProgram({ env: f.env, source: async () => f.source, index: async () => f.index, streams }).parseAsync(
-      ["default", "sync", "--json", "--embed", "--timeout", "11s"],
+      ["default", "sync", "--json", "--timeout", "11s"],
       { from: "user" },
     )
     const stopped = JSON.parse(streams.stdout.join(""))
@@ -100,11 +100,14 @@ describe("durable source sync", () => {
     const f = fixture()
     const streams = captureStreams()
     await testProgram({ env: f.env, source: async () => f.source, index: async () => f.index, streams }).parseAsync(
-      ["default", "sync", "--json", "--embed"],
+      ["default", "sync", "--json"],
       { from: "user" },
     )
     expect(JSON.parse(streams.stdout.join("")).item.embeddings).toEqual({ embedded: 0 })
-    expect(f.index.embed).toHaveBeenCalledWith(600)
+    expect(f.index.embed).toHaveBeenCalledWith({
+      deadline: expect.objectContaining({ ms: 900_000 }),
+      signal: expect.any(AbortSignal),
+    })
   })
   it("handles overlapping selected roots without mistaking them for a cycle", async () => {
     const f = fixture(["nested", "root"])

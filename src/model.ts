@@ -2,6 +2,7 @@ import type { AddedSource, AddedSourceInput } from "@wirecat/cli-core"
 import type {
   DocumentHistoryPort,
   DocumentSource,
+  DocumentSyncArgs,
   IndexedSource,
   PictureWriter,
   SourceChange,
@@ -104,7 +105,8 @@ export interface DocumentIndex {
     query: string,
     options: { limit: number; offset: number; exact: boolean; pictures?: boolean },
   ): Promise<unknown>
-  embed(max: number): Promise<unknown>
+  /** Embeds what the sync saved until the run's deadline; a missing model is in the answer, not thrown. */
+  embed(options: { deadline?: DocumentSyncArgs["deadline"]; signal?: AbortSignal | undefined }): Promise<unknown>
   /** A sync's last step: the word indexes of what it saved, since a search never builds them. */
   upkeep?(): Promise<unknown>
   close(): Promise<void>

@@ -174,7 +174,7 @@ and every WireCat CLI shares it:
 
 ```sh
 drive models download e5-small
-drive personal sync --embed
+drive personal sync
 ```
 
 `drive` never downloads a model on its own, and a missing one is reported. `--exact` searches words without semantic

@@ -41,8 +41,8 @@ export const installSyncCommands = (program: Command, context: CommandContext) =
         // Embedding has no deadline of its own: started after a stop or past the budget, it would turn the sync's
         // own stop into the run's hard timeout.
         const stopped = result.stopped ?? args.budget?.take()
-        if (stopped) return { ...result, embeddings: { skipped: stopped, next: "the next sync --embed goes on" } }
-        return { ...result, embeddings: await index.embed(600) }
+        if (stopped) return { ...result, embeddings: { skipped: stopped, next: "the next sync goes on" } }
+        return { ...result, embeddings: await index.embed({ deadline: args.deadline, signal }) }
       })
     },
     status: () => {

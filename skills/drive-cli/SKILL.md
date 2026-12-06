@@ -32,7 +32,7 @@ yourself; if none is given, run a command without one and read the profiles the 
 
 1. Find the document: `wcat search all '<a few key words>' --compact`. Without wcat: `drive personal search
    "words"`. Each hit has its Google URL; cite it.
-2. `drive personal status` shows what is imported and pending; `drive personal sync --embed` brings it up to date.
+2. `drive personal status` shows what is imported and pending; `drive personal sync` brings it up to date.
 3. Read it: `drive personal documents show <doc>` (text and tabs) or `documents context <doc>` (with tags, notes,
    memories and editors). `<doc>` is the document id or a hit's `document:<n>` ref.
 4. What changed: `drive personal changes --since 1d`; earlier versions: `documents history <doc>`, `--revision N`.

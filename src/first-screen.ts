@@ -51,7 +51,7 @@ export const FIRST_SCREEN: FirstScreen = {
   pitch: "chosen Google Drive folders as a local, searchable library: Docs, Sheets, PDF and docx as text, offline.",
   can: [
     { command: "folders add <url>", does: "choose folders; only these are imported" },
-    { command: "sync --embed", does: "import what changed and index it by meaning" },
+    { command: "sync", does: "import what changed and index it by meaning" },
     { command: 'search "budget decision"', does: "every imported document, by words and meaning" },
     { command: "documents context <doc>", does: "a document with its tags, notes and editors" },
     { command: "documents history <doc>", does: "earlier versions kept by sync" },
