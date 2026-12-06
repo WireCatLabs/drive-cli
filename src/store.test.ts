@@ -206,10 +206,13 @@ describe("released shared store and search", () => {
     }
   })
 
-  it("names drive's own download for a missing text model", async () => {
+  it("names drive's own download for a missing text model instead of failing", async () => {
     const index = await openIndex(fixture().env)
     try {
-      await expect(index.embed(10)).rejects.toThrow(/`drive models download [^`]+`/)
+      await expect(index.embed({})).resolves.toMatchObject({
+        step: "models.download",
+        why: expect.stringMatching(/`drive models download [^`]+`/),
+      })
     } finally {
       await index.close()
     }

@@ -152,9 +152,9 @@ export const indexOver = (
         ),
       }
     },
-    embed: async (max) => {
-      const { embedNotes } = await import("@wirecat/cli-core")
-      return embedNotes(store, { maxChunks: max, env, command: "drive" })
+    embed: async ({ deadline, signal }) => {
+      const { embedSyncedDocuments } = await import("@wirecat/cli-core/documents")
+      return embedSyncedDocuments(store, { env, command: "drive", deadline, signal })
     },
     close: () => store.close(),
   }

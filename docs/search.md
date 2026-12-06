@@ -70,7 +70,7 @@ sign-in, and every WireCat tool on this computer shares the model:
 
 ```sh
 drive models download e5-small
-drive personal sync --embed
+drive personal sync
 drive personal search 'what did we agree to spend?' --json
 ```
 
