@@ -7,7 +7,7 @@ For agents: drive skill show — read it before anything else
 
 What you can do:
   folders add <url>         choose folders; only these are imported
-  sync --embed              import what changed and index it by meaning
+  sync                      import what changed and index it by meaning
   search "budget decision"  every imported document, by words and meaning
   documents context <doc>   a document with its tags, notes and editors
   documents history <doc>   earlier versions kept by sync

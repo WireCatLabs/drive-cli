@@ -58,6 +58,13 @@ export const UNTESTED: { command: string; option?: string; reason: string }[] = 
     reason: "asks npm for the newest version; cli-core's app-doctor-command tests drive it, and it was run by hand",
   },
   {
+    command: "sync",
+    option: "--embed",
+    reason:
+      "hidden and kept only so old scripts still run: every sync embeds without it; src/sync.test.ts checks that a " +
+      "plain sync embeds until its deadline, and src/store.test.ts that a missing meaning model is named",
+  },
+  {
     command: "",
     option: "--dry-run",
     reason: "drive previews in its own hook, before cli-core logs the parsed words; src/dry-run.test.ts checks it",
