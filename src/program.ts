@@ -24,6 +24,7 @@ import {
   fetchesOnly,
   hasSharedContract,
   inRun,
+  isWritesSetting,
   itemOf,
   LOCAL_READ,
   levelFor,
@@ -574,6 +575,9 @@ const installDrive = (program: Command) => {
       if (profileWord() ?? env.DRIVE_PROFILE ?? env.DRIVE_PROFILE_LOCK) selected()
       return
     }
+    // The write switches belong to the computer, not a profile; changeWrites decides who may turn them on.
+    if ((words === "config set" || words === "config unset") && isWritesSetting(action.args[0] ?? ""))
+      return previewWrite()
     // The action picks the profile, the defaults or the top of the file, so a broken file can still be repaired.
     if (words === "config unset" && !agent() && !profileWord()) {
       refuseUnderReadOnly(env, "change a setting")

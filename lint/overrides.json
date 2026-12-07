@@ -21,13 +21,6 @@
     "review_after": "2027-02-26"
   },
   {
-    "rule": "option-role",
-    "target": "session start --access",
-    "reason": "Chooses read or write for a Google sign-in; gcal and WireCat Desktop use the same flag. The vocabulary has no role for a sign-in's access level yet. Add --access to the cli-base flag list next to --grant.",
-    "owner": "@WireCatLabs",
-    "review_after": "2027-02-26"
-  },
-  {
     "rule": "unknown-resource",
     "target": "permissions",
     "reason": "The Google Drive API resource of the same name, the sharing settings of a file.",

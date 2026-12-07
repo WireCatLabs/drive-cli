@@ -10,6 +10,7 @@ import {
   outputFor,
   refuseOffline,
   renderAnswer,
+  writesState,
 } from "@wirecat/cli-core"
 import { type Command, Option } from "commander"
 import { application, configuration, paths, readConfig, writeConfig } from "../config.js"
@@ -160,7 +161,7 @@ export const sessionCommand = (context: CommandContext): Command => {
         profile,
         state: "saved",
         scopes,
-        access: { provider },
+        access: { provider, wirecat: writesState(DRIVE_APP, base.env).on ? "on" : "off" },
         expires_at: expiresAt ? new Date(expiresAt).toISOString() : null,
         ...(refreshExpiresAt ? { refresh_expires_at: new Date(refreshExpiresAt).toISOString() } : {}),
       }
