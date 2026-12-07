@@ -111,8 +111,8 @@ your own app. Use the link on Google's screen that goes on to it, then approve a
 ### Approve access in your browser
 
 1. In the browser that opens, choose the Google account you want to connect.
-2. Review the requested permissions and approve access. The default connection requests
-   read-only access to Drive; it does not grant permission to edit Google files.
+2. Review the requested permissions and approve access. The default connection asks to read and
+   change your Drive files. For read-only access, add `--access read` to `session start`.
 3. Wait for the browser to confirm receipt of sign-in, then return to the terminal. Login is
    complete when the command reports `signed_in: true` for `personal` and returns to the prompt.
    Browser approval alone is not the final check.
@@ -257,13 +257,14 @@ from the table, use the manual scope entry field.
 
 | Permission | Use in the CLI |
 | --- | --- |
-| `https://www.googleapis.com/auth/drive.readonly` | Default folder import and document reads |
-| `https://www.googleapis.com/auth/drive` | Optional remote create/edit/manage actions with `--grant write` |
+| `https://www.googleapis.com/auth/drive` | Default: reads, folder import and remote create/edit/manage actions |
+| `https://www.googleapis.com/auth/drive.readonly` | Read-only sign-in with `--access read` |
 | `https://www.googleapis.com/auth/drive.activity.readonly` | Optional history with `--grant activity` |
 | `https://www.googleapis.com/auth/drive.apps.readonly` | Optional installed-Drive-application metadata with `--grant apps` |
 
-For read-only use, the first scope is enough. Declare an optional scope only if you will use its flag; the CLI
-requests it only when you pass that flag. A separate Docs scope is not needed: Docs operations accept these Drive
+The first scope is enough for the default sign-in; declare the second too if you will sign in with `--access read`.
+Declare an optional scope only if you will use its flag; the CLI requests it only when you pass that flag, and keeps
+asking for it at later sign-ins of the same profile. A separate Docs scope is not needed: Docs operations accept these Drive
 grants. Folder
 selection limits local ingestion; the granted Google read permission covers the account's Drive.
 See Google's [Drive scope reference](https://developers.google.com/workspace/drive/api/guides/api-specific-auth)

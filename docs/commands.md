@@ -290,7 +290,8 @@ drive <profile> session start [options]
 | `--answer-stdin` | with --json and no terminal: print each question as a `needs` line on stderr and read its answer, one line, from stdin. |
 | `--client-file <file>` | path to your own Desktop OAuth client JSON, used instead of WireCat's. |
 | `--client-id <id>` | your own Desktop OAuth client ID, used instead of WireCat's; its secret comes from DRIVE_GOOGLE_CLIENT_SECRET. |
-| `--grant <scopes>` | also ask for these permissions, comma-separated: write (change Drive files and Docs), activity (read Drive Activity history), apps (see installed Drive apps). |
+| `--access <level>` | write (the default): read and change Drive files and Docs; read: read them only. One of: `read`, `write`. |
+| `--grant <scopes>` | also ask for these permissions, comma-separated: activity (read Drive Activity history), apps (see installed Drive apps); write is the default, kept for older commands. |
 
 **Example:** `drive personal session start`, `drive personal session start --no-browser`, `drive personal session start --json --answer-stdin`
 

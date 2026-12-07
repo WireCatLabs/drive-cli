@@ -24,6 +24,9 @@ const OLD_ENTRY = JSON.stringify({
   tokens: { refresh_token: "fixture-refresh", access_token: "fixture-access", scope: READ_SCOPE },
 })
 
+const entryWith = (scope: string) =>
+  JSON.stringify({ ...JSON.parse(OLD_ENTRY), tokens: { ...JSON.parse(OLD_ENTRY).tokens, scope } })
+
 const drive = async (options: Parameters<typeof createProgram>[0], args: string[]) => {
   const streams = captureStreams()
   await createProgram({ ...options, streams }).parseAsync([...args, "--json"], { from: "user" })
@@ -142,6 +145,104 @@ describe("drive session on cli-core's oauthSessionCommand", () => {
       { profile: "default", signed_in: true, state: "saved" },
       { profile: "work", signed_in: false, state: "missing" },
     ])
+  })
+
+  it("asks for write by default, says so first, and asks again for the extras the profile held", async () => {
+    const f = fixture()
+    const keyring = memoryKeyring()
+    keyring.set("drive-cli", sessionAccount("default"), entryWith(`${READ_SCOPE} ${APPS_SCOPE}`))
+    const g = google(`${WRITE_SCOPE} ${APPS_SCOPE}`)
+    const streams = captureStreams()
+
+    await createProgram({ env: f.env, keyring, streams, source: async () => f.source, ...g } as never).parseAsync(
+      ["default", "session", "start"],
+      { from: "user" },
+    )
+
+    expect(g.authorized[0]?.searchParams.get("scope")).toBe(`${WRITE_SCOPE} ${APPS_SCOPE}`)
+    expect(streams.stderr.join("")).toContain(
+      "Asking Google for: read and change your Drive files (drive), see installed Drive apps (drive.apps.readonly); " +
+        "read only: add --access read",
+    )
+  })
+
+  it("asks for read only with --access read, keeps the extras held, and tells it as a progress event", async () => {
+    const f = fixture()
+    const keyring = memoryKeyring()
+    keyring.set("drive-cli", sessionAccount("default"), entryWith(`${WRITE_SCOPE} ${ACTIVITY_SCOPE}`))
+    const g = google(`${READ_SCOPE} ${ACTIVITY_SCOPE}`)
+    const streams = captureStreams()
+
+    await createProgram({ env: f.env, keyring, streams, source: async () => f.source, ...g } as never).parseAsync(
+      ["default", "session", "start", "--access", "read", "--json"],
+      { from: "user" },
+    )
+
+    expect(g.authorized[0]?.searchParams.get("scope")).toBe(`${READ_SCOPE} ${ACTIVITY_SCOPE}`)
+    const events = streams.stderr
+      .flatMap((text) => text.split("\n"))
+      .filter((line) => line.startsWith("{"))
+      .map((line) => JSON.parse(line))
+    expect(events).toContainEqual(
+      expect.objectContaining({
+        event: "progress",
+        step: "scopes",
+        message: expect.stringContaining("read your Drive"),
+      }),
+    )
+    expect(JSON.parse(streams.stdout.join("")).item).toMatchObject({ signed_in: true })
+  })
+
+  it("refuses --access read with --grant write before opening a browser", async () => {
+    const f = fixture()
+    const g = google()
+    await expect(
+      drive({ env: f.env, keyring: memoryKeyring(), ...g } as never, [
+        "default",
+        "session",
+        "start",
+        "--access",
+        "read",
+        "--grant",
+        "write",
+      ]),
+    ).rejects.toMatchObject({ code: "validation_error" })
+    expect(g.openBrowser).not.toHaveBeenCalled()
+  })
+
+  it("shows what the saved sign-in allows, and the line that adds write to a read-only one", async () => {
+    const f = fixture()
+    const keyring = memoryKeyring()
+    keyring.set("drive-cli", sessionAccount("default"), OLD_ENTRY)
+    expect(await drive({ env: f.env, keyring }, ["default", "session", "status"])).toMatchObject({
+      access: { provider: "read" },
+    })
+    const streams = captureStreams()
+    await createProgram({ env: f.env, keyring, streams }).parseAsync(["default", "session", "status"], {
+      from: "user",
+    })
+    expect(streams.stderr.join("")).toContain("sign-in is read-only — for write: drive default session start")
+
+    keyring.set("drive-cli", sessionAccount("default"), entryWith(WRITE_SCOPE))
+    expect(await drive({ env: f.env, keyring }, ["default", "session", "status"])).toMatchObject({
+      access: { provider: "read-write" },
+    })
+  })
+
+  it("with --check, asks Google whose the sign-in is and still shows what it allows", async () => {
+    const f = fixture()
+    const keyring = memoryKeyring()
+    keyring.set("drive-cli", sessionAccount("default"), OLD_ENTRY)
+    const g = google()
+
+    expect(
+      await drive({ env: f.env, keyring, source: async () => f.source, fetch: g.fetch } as never, [
+        "default",
+        "session",
+        "status",
+        "--check",
+      ]),
+    ).toMatchObject({ account: "synthetic-principal", verified: true, access: { provider: "read" } })
   })
 
   it("refuses a missing profile and lists the profiles to choose from", async () => {

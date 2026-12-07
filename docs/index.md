@@ -29,7 +29,7 @@ a Google account with access to the folders. Each connected account gets a short
 - Add local tags, notes and source-backed memories that survive renames and ordinary updates.
 - Connect documents to observed Google editors and existing people, projects or other sources.
 - Inspect live file metadata, permissions, comments, revisions and optional activity history.
-- Create and edit native Docs, copy or move files, and manage folders when you explicitly grant write access.
+- Create and edit native Docs, copy or move files, and manage folders; a sign-in with `--access read` cannot.
 - Let a terminal agent or local MCP client use the same commands, account profiles and permissions.
 
 ## Choose the way you want to work
@@ -104,8 +104,8 @@ indexed. Live API access to a file's metadata is distinct from importing its con
 
 Sign-in opens Google's consent screen. Users authorize their own accounts; the application owner
 configures the shared Google app. A custom Desktop OAuth client remains an alternative.
-Read access is the default; remote changes need an additional write grant. Folder selection
-limits ingestion, while Google's read permission covers the account's Drive.
+Sign-in asks to read and change Drive files; `--access read` asks for reading only. Folder selection
+limits ingestion, while Google's permission covers the account's Drive.
 
 Start with [installation and Google connection](installation.md), then follow
 [import and offline reading](usage.md) or a [complete task recipe](recipes.md).

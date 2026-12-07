@@ -39,6 +39,12 @@ const ENTRIES: Entry[] = [
     "a Google Doc, Sheet or other native file has no stored content; change it with documents or sheets commands",
   ],
   ["file.unreadable", "validation_error", "the file to upload could not be read"],
+  [
+    "oauth.scope-missing",
+    "permission_error",
+    "the sign-in lacks the {grant} permission; the message names the one line the owner runs",
+    ["grant", "grants"],
+  ],
   ["policy.confirm", "confirmation_required", "the profile policy asks to confirm {permission}", ["permission"]],
   ["policy.denied", "permission_error", "the profile policy refuses {permission}", ["permission"]],
   [

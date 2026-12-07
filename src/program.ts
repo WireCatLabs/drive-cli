@@ -239,7 +239,7 @@ const installDrive = (program: Command) => {
   const signedIn = async (name: string, scope?: string) => {
     const { authorizedClient, checkAuthorization } = await import("./tokens.js")
     const client = authorizedClient(env, name, environment().keyring, signal())
-    await checkAuthorization(client, scope)
+    await checkAuthorization(client, name, scope)
     return client
   }
   const source = async (profile?: string) => {

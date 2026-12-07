@@ -26,8 +26,8 @@ and timeout. Version and unprofiled discovery never load config, keyring or data
 reads only the profile names from config. With a named
 profile, help and discovery may read permission configuration to annotate availability; neither opens
 credentials or the database. Remote
-document operations default to reads. Remote writes require an explicitly requested OAuth write
-grant; legacy `api call` mutating methods also require --allow-writes, and permanent deletion there requires
+document operations default to reads. Sign-in asks for the OAuth write grant by default and
+`--access read` drops it; remote writes still pass the profile policy. Legacy `api call` mutating methods also require --allow-writes, and permanent deletion there requires
 --allow-delete. Generated `api <method>` commands use command and method permissions instead of legacy flags;
 permanent deletion requires confirmation or an explicit permission. Over MCP, `ask` permits the write,
 as in the shared CLI policy. Account setup and local ingestion are explicit. No live remote writes in tests.

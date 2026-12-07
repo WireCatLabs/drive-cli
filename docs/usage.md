@@ -340,7 +340,7 @@ agent over MCP runs it with `drive_read`. `--output` is the owner's alone: no MC
 ## Edit a file stored in Google Drive
 
 These commands change a file that is stored in Drive as a file: Markdown, text or CSV, and uploaded Word (`.docx`)
-and Excel (`.xlsx`) files. They need a sign-in with `--grant write`.
+and Excel (`.xlsx`) files. They need a sign-in that allows changes, the default; not one made with `--access read`.
 
 | Command | What it changes |
 | --- | --- |

@@ -16,7 +16,7 @@ import { OAuth2Client } from "google-auth-library"
 import { activeProfile, paths } from "./config.js"
 import { googleError } from "./errors.js"
 import { DESKTOP, DRIVE_APP } from "./identity.js"
-import { PROVIDER, READ_SCOPE, WRITE_SCOPE } from "./scopes.js"
+import { grantOf, grantsOf, PROVIDER, READ_SCOPE, scopeMissingMessage, WRITE_SCOPE } from "./scopes.js"
 
 export { ACTIVITY_SCOPE, APPS_SCOPE, PROVIDER, READ_SCOPE, WRITE_SCOPE } from "./scopes.js"
 
@@ -154,17 +154,19 @@ export const grantedScopes = (env: NodeJS.ProcessEnv, name: string, keyring?: Ke
     return []
   }
 }
-export const checkAuthorization = async (client: OAuth2Client, required = READ_SCOPE): Promise<void> => {
+export const scopeMissing = (profile: string, held: readonly string[], needed: string) =>
+  new CliError("permission_error", scopeMissingMessage(profile, held, needed), {
+    reason: "oauth.scope-missing",
+    grant: grantOf(needed),
+    grants: grantsOf([...held, needed]).join(","),
+    sent: false,
+  })
+export const checkAuthorization = async (client: OAuth2Client, profile: string, required = READ_SCOPE) => {
   try {
     const { token } = await client.getAccessToken()
     if (!token) throw new CliError("authentication_error", "Google returned no access token")
     const info = await client.getTokenInfo(token)
-    if (!covers(info.scopes, required))
-      throw new CliError(
-        "permission_error",
-        "sign-in lacks the required permission; run drive <profile> session start --grant write, activity or apps when needed",
-        { reason: "oauth.scope-missing" },
-      )
+    if (!covers(info.scopes, required)) throw scopeMissing(profile, info.scopes, required)
   } catch (error) {
     throw googleError(error)
   }

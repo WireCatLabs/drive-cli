@@ -75,7 +75,7 @@ bin/live <profile>
 the full Drive scope the edits need:
 
 ```sh
-drive <profile> session start --grant write
+drive <profile> session start
 ```
 
 The sign-in stays in the keyring (`service drive-cli account oauth:google:<profile>`) for later releases. `bin/live` shows the

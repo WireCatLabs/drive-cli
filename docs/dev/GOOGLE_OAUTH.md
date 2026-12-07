@@ -18,8 +18,8 @@ For a click-by-click console walkthrough, use [installation](../installation.md#
 4. For a personal Google account, choose External in Audience and add your account as a test
    user while the application is in Testing. Workspace-only applications can use Internal when
    the organization permits it.
-5. In Data Access, configure the scope `https://www.googleapis.com/auth/drive.readonly`.
-   Optional write actions use `https://www.googleapis.com/auth/drive`; activity history uses
+5. In Data Access, configure the scopes `https://www.googleapis.com/auth/drive` (the default sign-in) and
+   `https://www.googleapis.com/auth/drive.readonly` (`--access read`); activity history uses
    `https://www.googleapis.com/auth/drive.activity.readonly` and requires enabling Drive Activity API.
    Installed-app API methods use `https://www.googleapis.com/auth/drive.apps.readonly`.
    Declare scopes for every feature the shared app offers, including optional grants. Sheets commands
@@ -37,7 +37,7 @@ Suggested initial settings:
 | Developer contact email | A monitored owner/team address. |
 | Audience | External, so users outside our Workspace organization can connect. |
 | Initial publishing status | Testing, with your own account added as a test user. |
-| Scope | `https://www.googleapis.com/auth/drive.readonly` |
+| Scope | `https://www.googleapis.com/auth/drive`, `https://www.googleapis.com/auth/drive.readonly` |
 | Client application type | Desktop app |
 | Client name | WireCat Drive CLI |
 
@@ -78,7 +78,7 @@ After the isolated validation passes, prepare the shared application for public 
 6. Confirm the approved application works with an account outside the test-user list before
    announcing general availability. Monitor API quotas and the configured contact addresses.
 
-`drive.readonly` is a restricted scope. Public use requires the corresponding Google review.
+`drive` and `drive.readonly` are restricted scopes. Public use requires the corresponding Google review.
 Google lists backup/sync among the permitted Drive application categories; our application must
 still demonstrate its actual use. See the [Drive scope requirements](https://developers.google.com/workspace/drive/api/guides/api-specific-auth).
 

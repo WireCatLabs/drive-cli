@@ -2,7 +2,7 @@ import { OAuth2Client } from "google-auth-library"
 import { describe, expect, it, vi } from "vitest"
 import { jsonObject } from "./commands/remote.js"
 import { apiMethod, apiMethods, googleApi, validateApiParams } from "./google-api.js"
-import { ACTIVITY_SCOPE, checkAuthorization, READ_SCOPE, WRITE_SCOPE } from "./tokens.js"
+import { ACTIVITY_SCOPE, APPS_SCOPE, checkAuthorization, READ_SCOPE, WRITE_SCOPE } from "./tokens.js"
 
 describe("official SDK method surface", () => {
   it("discovers read, write and destructive methods across the four official clients", () => {
@@ -51,13 +51,23 @@ describe("official SDK method surface", () => {
     Object.defineProperty(client, "getAccessToken", { value: async () => ({ token: "fixture-access" }) })
     const info = vi.fn(async () => ({ scopes: [READ_SCOPE] }))
     Object.defineProperty(client, "getTokenInfo", { value: info })
-    await checkAuthorization(client)
-    await expect(checkAuthorization(client, WRITE_SCOPE)).rejects.toThrow("required permission")
+    await checkAuthorization(client, "work")
+    await expect(checkAuthorization(client, "work", WRITE_SCOPE)).rejects.toMatchObject({
+      code: "permission_error",
+      message: expect.stringContaining("to add it: drive work session start — the owner runs it"),
+      details: { reason: "oauth.scope-missing", grant: "write", grants: "write" },
+    })
     info.mockResolvedValue({ scopes: [WRITE_SCOPE] })
-    await checkAuthorization(client)
-    await checkAuthorization(client, WRITE_SCOPE)
-    await expect(checkAuthorization(client, ACTIVITY_SCOPE)).rejects.toThrow("required permission")
+    await checkAuthorization(client, "work")
+    await checkAuthorization(client, "work", WRITE_SCOPE)
+    await expect(checkAuthorization(client, "work", ACTIVITY_SCOPE)).rejects.toThrow(
+      "to add it: drive work session start --grant activity — the owner runs it",
+    )
+    info.mockResolvedValue({ scopes: [READ_SCOPE, APPS_SCOPE] })
+    await expect(checkAuthorization(client, "work", ACTIVITY_SCOPE)).rejects.toThrow(
+      /drive work session start --access read --grant activity,apps — .*an agent shows this line and does not run it$/,
+    )
     info.mockResolvedValue({ scopes: [ACTIVITY_SCOPE] })
-    await checkAuthorization(client, ACTIVITY_SCOPE)
+    await checkAuthorization(client, "work", ACTIVITY_SCOPE)
   })
 })
