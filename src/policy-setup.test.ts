@@ -56,4 +56,16 @@ it("**`drive config set writes off` needs no profile**, and turning it on is the
   expect(refused.err).toContain("permission.owner-only")
   expect((await config(true, "unset", "writes")).code).toBe(0)
   expect(policySettings(env, "default").readOnly).toBe(false)
-})
+}, 30_000)
+
+it("**a sign-in runs with either switch off**: it changes no Drive data", async () => {
+  const f = fixture()
+  const shared = mkdtempSync(join(tmpdir(), "drive-setup-"))
+  const env = { ...f.env, WIRECAT_CONFIG_DIR: shared }
+  for (const setup of [{ writes_off: ["drive"] }, { permissions: "readonly" }]) {
+    writeFileSync(join(shared, "config.json"), JSON.stringify({ setup }))
+    const streams = captureStreams()
+    const code = await run(["default", "session", "start", "--dry-run", "--json"], { env, streams, tty: false })
+    expect(code, streams.stderr.join("")).toBe(0)
+  }
+}, 30_000)

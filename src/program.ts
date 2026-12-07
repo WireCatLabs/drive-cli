@@ -24,6 +24,7 @@ import {
   fetchesOnly,
   hasSharedContract,
   inRun,
+  isLogin,
   isWritesSetting,
   itemOf,
   LOCAL_READ,
@@ -654,7 +655,8 @@ const installDrive = (program: Command) => {
     const mutates = method ? apiMethod(method).mutates : writes(metadata.effects)
     const writesNothing = words === "files download" && action.opts().output === undefined
     const key = method ? `api.${method}` : path.join(".")
-    const fetches = !method && fetchesOnly(action)
+    // A sign-in or sign-out changes no Drive data, so the write switches must leave the owner a way in.
+    const fetches = !method && (fetchesOnly(action) || isLogin(action))
     for (const permission of method ? methodPolicyKeys(method) : [key])
       await checkPolicy(env, selected(), permission, mutates, { ...flags, fetches, writesNothing }, askOnce)
     checkedMethod = method
