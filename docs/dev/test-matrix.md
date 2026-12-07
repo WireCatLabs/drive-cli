@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**288 ✅ · 975 ⛔ · 0 ❌** — 223 commands, 1040 options.
+**290 ✅ · 974 ⛔ · 0 ❌** — 223 commands, 1041 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -53,9 +53,10 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `session start` | `--answer-stdin` | ⛔ | cli-core's oauthSessionCommand; its oauth-session tests answer the redirect on stdin |
 | `session start` | `--client-file` | ✅ |  |
 | `session start` | `--client-id` | ✅ |  |
+| `session start` | `--access` | ✅ |  |
 | `session start` | `--grant` | ✅ |  |
 | `session status` |  | ✅ |  |
-| `session status` | `--check` | ⛔ | asks Google whose the sign-in is; cli-core's oauth-session tests drive it with a fake service |
+| `session status` | `--check` | ✅ |  |
 | `session end` |  | ✅ |  |
 | `session list` |  | ✅ |  |
 | `account remove` |  | ✅ |  |

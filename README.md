@@ -67,8 +67,8 @@ Agent:  (edits 3 lines under "## Risks" in plans/q4.md)
   ([edit a file stored in Drive](https://github.com/WireCatLabs/drive-cli/blob/main/docs/usage.md#edit-a-file-stored-in-google-drive)).
 - **Search that stays on your computer.** Google Docs are read across all their tabs, and a document keeps its identity
   through renames and moves. Keyword search and optional local embeddings come from WireCat's shared search.
-- **Safe to give to an agent.** Reads are the default. Changes in Google need a sign-in with `--grant write`, and
-  `DRIVE_READ_ONLY=1` refuses every change.
+- **Safe to give to an agent.** Profile permissions decide what an agent may change. `session start --access read`
+  signs in with read only, and `DRIVE_READ_ONLY=1` refuses every change.
 - **Free and open source.** Apache 2.0, built on Google's official Node clients.
 
 How it compares with gog, Workspace MCP and rclone, and when another tool fits better:
@@ -78,7 +78,7 @@ How it compares with gog, Workspace MCP and rclone, and when another tool fits b
 
 ```sh
 npm install -g @wirecat/drive-cli
-drive personal session start --grant write
+drive personal session start
 drive personal mirrors add ./notes --parent https://drive.google.com/drive/folders/FOLDER_ID
 drive personal mirrors sync
 ```
@@ -130,9 +130,10 @@ For Google Cloud setup and an isolated first run, follow the
 [browser sign-in and live validation guide](https://github.com/WireCatLabs/drive-cli/blob/main/docs/dev/GOOGLE_OAUTH.md).
 
 Sign-in opens the system browser and receives Google's callback on a temporary loopback port.
-`--no-browser` prints the URL. `drive.readonly` grants account-wide reading, and our selected-folder
-scope limits ingestion. Sync reads remote files. Mirrors and other remote changes need a
-new sign-in with `session start --grant write`, and history events need `session start --grant activity`.
+`--no-browser` prints the URL. It asks for `drive`, which reads and changes the account's files; `--access read`
+asks for `drive.readonly` instead, and mirrors and other remote changes then need a new sign-in without it. Our
+selected-folder scope limits ingestion. History events need `session start --grant activity`; a later sign-in of
+the profile keeps it.
 
 Credentials use the OS keyring. Where it fails, drive uses an owner-only private file without
 asking and says so once. `--credential-storage file` chooses the file outright, not recommended. Tokens never enter
@@ -224,7 +225,7 @@ Source content changes and scope removals mark source-backed memories stale. Use
 
 The generated API exposes 85 methods: 64 Drive, 17 Sheets, 3 Docs and 1 Activity. Convenient commands include
 file listing, copying and moving, trash and restore, folder creation, Docs creation and batch updates, comments,
-permissions, revisions and Shared Drives. Read grants remain the default. JSON API calls require
+permissions, revisions and Shared Drives. Sign-in asks for read and write by default. JSON API calls require
 explicit flags for mutation and permanent deletion. Google still enforces file roles and API policy.
 
 Read the [knowledge and API command guide](https://github.com/WireCatLabs/drive-cli/blob/main/docs/dev/KNOWLEDGE_AND_API.md) for complete examples,

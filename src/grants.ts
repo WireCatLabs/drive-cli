@@ -4,7 +4,7 @@ import type { CommandAvailability } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { apiMethod } from "./api-methods.js"
 import { GOOGLE_WRITE } from "./registry.js"
-import { READ_SCOPE, WRITE_SCOPE } from "./scopes.js"
+import { READ_SCOPE, scopeMissingMessage, WRITE_SCOPE } from "./scopes.js"
 import { covers, grantedScopes } from "./tokens.js"
 
 // REMOTE_WRITE also marks a command that sends a document to the model (memories extract); only GOOGLE_WRITE
@@ -28,6 +28,10 @@ export const grantAvailability = (program: Command, env: NodeJS.ProcessEnv, keyr
     if (!required || required === READ_SCOPE) return undefined
     const granted = grantedScopes(env, profile, keyring)
     if (!granted || covers(granted, required)) return undefined
-    return { available: false, reason: `the OAuth grant needs ${required}`, permission: "oauth.scope" }
+    return {
+      available: false,
+      reason: scopeMissingMessage(profile, granted, required),
+      permission: "oauth.scope",
+    }
   }
 }

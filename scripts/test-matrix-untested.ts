@@ -89,11 +89,6 @@ export const UNTESTED: { command: string; option?: string; reason: string }[] = 
     option: "--answer-stdin",
     reason: "cli-core's oauthSessionCommand; its oauth-session tests answer the redirect on stdin",
   },
-  {
-    command: "session status",
-    option: "--check",
-    reason: "asks Google whose the sign-in is; cli-core's oauth-session tests drive it with a fake service",
-  },
   ...[undefined, "--port", "--public-url"].map((option) => ({
     command: "mcp server start",
     ...(option ? { option } : {}),

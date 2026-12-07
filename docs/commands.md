@@ -236,7 +236,7 @@ drive <profile> mcp config [options]
 
 ### `drive mcp add`
 
-add this profile's local MCP server to Codex or Claude Code
+add this profile's local MCP server to Codex, Claude Code or Hermes Agent
 
 This command changes local state.
 
@@ -246,7 +246,7 @@ drive <profile> mcp add <client> [options]
 
 | Argument | | What it is |
 |---|---|---|
-| `client` | required | codex or claude-code. |
+| `client` | required | codex, claude-code or hermes. |
 
 | Option | What it does |
 |---|---|
@@ -290,7 +290,8 @@ drive <profile> session start [options]
 | `--answer-stdin` | with --json and no terminal: print each question as a `needs` line on stderr and read its answer, one line, from stdin. |
 | `--client-file <file>` | path to your own Desktop OAuth client JSON, used instead of WireCat's. |
 | `--client-id <id>` | your own Desktop OAuth client ID, used instead of WireCat's; its secret comes from DRIVE_GOOGLE_CLIENT_SECRET. |
-| `--grant <scopes>` | also ask for these permissions, comma-separated: write (change Drive files and Docs), activity (read Drive Activity history), apps (see installed Drive apps). |
+| `--access <level>` | write (the default): read and change Drive files and Docs; read: read them only. One of: `read`, `write`. |
+| `--grant <scopes>` | also ask for these permissions, comma-separated: activity (read Drive Activity history), apps (see installed Drive apps); write is the default, kept for older commands. |
 
 **Example:** `drive personal session start`, `drive personal session start --no-browser`, `drive personal session start --json --answer-stdin`
 
@@ -4385,8 +4386,8 @@ drive <profile> config set <key> <json-value> [options]
 
 | Argument | | What it is |
 |---|---|---|
-| `key` | required | max_text_chars, picture_search, transcripts, transcript_words, google_client_id, max_add_profiles, record, record_input, keep_runs_for_days, keep_successful_runs_for_days, runs_size_limit_mb, shared AI settings, permissions.<key> or models.<purpose>.<field>. |
-| `json-value` | required | the new value, as JSON. |
+| `key` | required | writes, writes.all, max_text_chars, picture_search, transcripts, transcript_words, google_client_id, max_add_profiles, record, record_input, keep_runs_for_days, keep_successful_runs_for_days, runs_size_limit_mb, shared AI settings, permissions.<key> or models.<purpose>.<field>. |
+| `json-value` | required | the new value, as JSON; writes and writes.all take on or off. |
 
 | Option | What it does |
 |---|---|

@@ -144,7 +144,7 @@ describe("explicit account selection", () => {
     ).rejects.toMatchObject({ code: "validation_error" })
     expect(openBrowser).not.toHaveBeenCalled()
   })
-  it("with --json, gives the sign-in page as one open_url line before the plain one", async () => {
+  it("with --json, says what it asks for, then gives the sign-in page as one open_url line before the plain one", async () => {
     const f = fixture()
     const streams = captureStreams()
     const openBrowser = vi.fn(async (url: string, _command?: Command) => {
@@ -156,7 +156,7 @@ describe("explicit account selection", () => {
       await fetch(back).catch(() => {})
     })
     await expect(
-      createProgram({ env: f.env, openBrowser, streams }).parseAsync(
+      createProgram({ env: f.env, openBrowser, streams, keyring: memoryKeyring() }).parseAsync(
         ["default", "session", "start", "--json", "--credential-storage", "file"],
         {
           from: "user",
@@ -164,9 +164,10 @@ describe("explicit account selection", () => {
       ),
     ).rejects.toMatchObject({ details: { reason: "oauth.declined" } })
     const lines = streams.stderr.flatMap((text) => text.split("\n")).filter(Boolean)
-    const event = JSON.parse(lines[0] ?? "{}")
+    expect(JSON.parse(lines[0] ?? "{}")).toMatchObject({ event: "progress", step: "scopes" })
+    const event = JSON.parse(lines[1] ?? "{}")
     expect(event).toMatchObject({ event: "open_url", url: expect.stringMatching(/^https:\/\/accounts\.google\.com\//) })
-    expect(lines[1]).toBe(`Open Google sign-in: ${event.url}`)
+    expect(lines[2]).toBe(`Open Google sign-in: ${event.url}`)
     // The entry reads the command's --json and opens no browser for it (WC-CMD-15).
     expect(openBrowser.mock.calls[0]?.[1]?.optsWithGlobals()).toMatchObject({ json: true })
   })
@@ -186,7 +187,7 @@ describe("choosing the Google app (WC-SECR-25)", () => {
       await fetch(back).catch(() => {})
     })
     await expect(
-      createProgram({ env, openBrowser, streams }).parseAsync(
+      createProgram({ env, openBrowser, streams, keyring: memoryKeyring() }).parseAsync(
         ["work", "session", "start", "--credential-storage", "file", ...args],
         { from: "user" },
       ),

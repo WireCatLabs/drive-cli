@@ -4,7 +4,7 @@ Decide what your agent may read or change in your Google account before you conn
 documents. You see what each Google permission allows, what is kept on your computer, what leaves it, and how to
 disconnect.
 
-`drive` asks Google for read access only, unless you grant writes. Your documents are kept as text in the local
+`drive` asks Google to read and change your Drive files, unless you sign in with `--access read`. Your documents are kept as text in the local
 store on your computer, and nothing goes to a WireCat server. The [shared WireCat security
 guide](https://wirecat.dev/en/docs/security) covers the protections that every tool shares.
 
@@ -17,10 +17,11 @@ guide](https://wirecat.dev/en/docs/security) covers the protections that every t
 
 ## Google access and command permissions
 
-The default Google grant is account-wide `drive.readonly`. Selected folders limit ingestion;
+The default Google grant is account-wide `drive`, which reads and changes files; `session start --access read`
+asks for `drive.readonly` instead. Selected folders limit ingestion;
 they are not a Google-enforced permission boundary. Google file roles and organization policy
-still apply. Remote editing needs the additional `--grant write` at sign-in and permission for the
-command. Activity history and installed-app metadata use separate optional grants.
+still apply. Remote editing needs a sign-in without `--access read` and permission for the
+command. `session status` shows `access.provider`: `read` or `read-write`. Activity history and installed-app metadata use separate optional grants.
 
 ```sh
 drive personal --read-only files get FILE_ID --json

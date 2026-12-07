@@ -146,8 +146,12 @@ describe("config runs on a file with problems", () => {
       profiles: { work: PROFILE },
     })
     const { result, diagnostics } = await run(env, ["config", "show"])
-    const { settings, ...loaded } = result
+    const { settings, store_settings, ...loaded } = result
     expect(loaded).toEqual({ defaults: { permissions: { files: "readonly" } }, profiles: { work: PROFILE } })
+    expect(store_settings).toEqual([
+      { setting: "writes", value: "on", from: "default", scope: "shared" },
+      { setting: "writes.all", value: "on", from: "default", scope: "shared" },
+    ])
     expect(diagnostics).toContain(
       "setting colour is not a setting of drive, so it is left out — `drive config unset colour` removes it",
     )

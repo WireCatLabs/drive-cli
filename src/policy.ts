@@ -4,6 +4,7 @@ import type { CommandInfo } from "@wirecat/cli-base/commands"
 import { writes } from "@wirecat/cli-base/standards"
 import {
   CEILING_KEY,
+  ceilingRefusal,
   guardedWrite,
   LEVELS,
   type Level,
@@ -15,6 +16,7 @@ import {
   readOnlyRefusal,
   SendJournal,
   sendGuard,
+  setupCeilingSource,
   setupPermissionCeiling,
 } from "@wirecat/cli-core"
 import { inspectConfig, paths, refusal } from "./config.js"
@@ -109,11 +111,12 @@ export const policySettings = (env: NodeJS.ProcessEnv, profile: string, flags: P
     ["defaults", config.defaults?.permissions],
   ])
   const lock = readOnlyLockOf(DRIVE_APP, env)
-  // The shared first-run answer: no profile goes above it.
-  const ceiling = setupPermissionCeiling(env)
+  // The shared write switches, for every tool and for drive: no profile goes above them.
+  const ceiling = setupPermissionCeiling(env, DRIVE_APP.command)
   return {
     levels: ceiling ? { ...levels, [CEILING_KEY]: ceiling } : levels,
     lock,
+    ceiling,
     readOnly: lock !== undefined || ceiling === "readonly" || flags.readOnly === true,
   }
 }
@@ -130,10 +133,12 @@ export const checkPolicy = async (
   flags: PolicyFlags = {},
   ask?: (key: string) => Promise<boolean>,
 ) => {
-  const { levels, readOnly, lock } = policySettings(env, profile, flags)
+  const { levels, readOnly, lock, ceiling } = policySettings(env, profile, flags)
   const { level } = levelFor(levels, key, defaults)
   if (mutates && !flags.writesNothing && lock) throw readOnlyRefusal(lock, "change local or Google data")
   const fetchOnly = flags.fetches === true && flags.readOnly !== true
+  if (mutates && !fetchOnly && ceiling === "readonly" && level !== "deny" && flags.readOnly !== true)
+    throw ceilingRefusal(key, DRIVE_APP.command, setupCeilingSource(env, DRIVE_APP.command))
   // Left for a run that writes nothing: only the setup ceiling, which is a level, not a lock.
   const shut = flags.writesNothing ? readOnly && lock === undefined && flags.readOnly !== true : readOnly
   if (level === "deny" || (mutates && !fetchOnly && (shut || level === "readonly")))

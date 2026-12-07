@@ -26,8 +26,8 @@ export const DESKTOP: ManifestIdentity & { hosts: readonly string[] } = {
   tagline: "Your Google Drive files and Docs, searchable offline",
   syncs: "Drive files and Google Docs",
   signIn: {
-    gives: "Lets your agent find and read your Google Drive files. It cannot change them.",
-    asks: "Your browser opens Google: choose the account and allow read-only access to Drive.",
+    gives: "Lets your agent find, read and change your Google Drive files. Turn off changes for read-only access.",
+    asks: "Your browser opens Google: choose the account and allow drive to read and change your Drive files.",
     methods: [
       {
         id: "browser",

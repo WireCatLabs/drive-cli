@@ -398,11 +398,11 @@ Remove your extra export when finished if you do not need that copy; the managed
 
 ## Create a native Doc and include it in search
 
-Use this only when you want to change Google Drive. Reconnect with `--grant write`, then create a
-native Doc and move it into a selected folder:
+Use this only when you want to change Google Drive. A default sign-in allows changes; a profile signed in with
+`--access read` reconnects without it first. Then create a native Doc and move it into a selected folder:
 
 ```sh
-drive personal session start --client-file /path/to/desktop-client.json --grant write
+drive personal session start --client-file /path/to/desktop-client.json
 drive personal documents create --title 'Project review'
 drive personal documents update NEW_DOC_ID --body '{"requests":[{"insertText":{"endOfSegmentLocation":{},"text":"Review notes\n"}}]}'
 drive personal files get NEW_DOC_ID --json
@@ -446,7 +446,7 @@ writes it for Claude Code, Codex or Gemini CLI. MCP argument names use snake_cas
 profile and guards. Denied commands and their arguments remain discoverable, with
 `availability.available: false`, a reason and the relevant permission key. The write tool remains
 listed even when writes are blocked. Commands that need missing Google scopes are marked unavailable;
-sign in with `--grant write`, `activity` or `apps` as appropriate, then restart the server. Settings writes and skill installation require the owner to allow `permissions.mcp.authority`;
+the refusal names the one `session start` line the owner runs, then restart the server. Settings writes and skill installation require the owner to allow `permissions.mcp.authority`;
 an agent cannot change that guard itself. Exports take a filename within the profile’s
 cache export folder; `files download` answers the file's text and
 never saves it. For ChatGPT or Claude in the browser or on a phone, see
@@ -557,10 +557,11 @@ cells: `Budget!A1:C4` selects columns A–C and rows 1–4. For a tab with space
 `"'Quarter 1'!A1:C4"`. `--render unformatted` returns raw values; the default returns Google's
 formatted display values. Blank trailing rows and cells can be absent from the answer.
 
-To change cells, reconnect with an explicit write grant:
+To change cells, the sign-in must allow changes, as the default one does. A profile signed in with
+`--access read` reconnects first:
 
 ```sh
-drive personal session start --grant write
+drive personal session start
 drive personal sheets update SHEET_ID 'Budget!A2:B2' --values '[["Travel",250]]' --json
 drive personal sheets update SHEET_ID 'Budget!C2' --input user-entered --values '[["=B2*1.2"]]' --json
 drive personal sheets add SHEET_ID 'Budget!A1:C20' --values '[["Supplies",40,48]]' --json

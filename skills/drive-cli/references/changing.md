@@ -8,7 +8,8 @@ owner has not named.
 
 ## Google files
 
-Commands that change Google files need a sign-in with `--grant write` and the owner's request.
+Commands that change Google files need a sign-in that allows changes (the default, not `--access read`) and the
+owner's request.
 
 A text, `.docx` or `.xlsx` file stored in Drive:
 

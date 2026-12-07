@@ -26,10 +26,10 @@ and [what an edit in Docs writes into it](https://github.com/WireCatLabs/cli-tes
 
 ## Connect a folder
 
-Sign in to the profile with the Google write grant, then choose a local folder and its destination:
+Sign in to the profile (the default sign-in allows changes), then choose a local folder and its destination:
 
 ```sh
-drive personal session start --grant write
+drive personal session start
 drive personal mirrors add ./notes --parent FOLDER_ID
 drive personal mirrors list
 drive personal mirrors status

@@ -47,8 +47,8 @@ are excluded. Native conversion fidelity remains a live-validation item, not a c
 WireCat's public Desktop OAuth identity is included in the CLI. An explicit Desktop client JSON
 takes priority over application environment settings, which take priority over the bundled identity.
 Only installed-app client metadata is bundled; private account tokens remain in credential storage.
-Read-only is the default; explicit write, activity and
-apps options request the corresponding grants. Ingestion's source port remains read-only; remote
+Read and write is the default; `--access read` asks for read only, and
+activity and apps options request those grants, kept at a later sign-in of the profile. Ingestion's source port remains read-only; remote
 management uses a separate SDK adapter. Tokens stay in the shared secure credential helper.
 
 Source metadata supplies owners and the last editor. Stable Google permission IDs, with an email

@@ -2,13 +2,17 @@ import { join } from "node:path"
 import { CliError, saveConfigFile } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import {
+  changeWrites,
+  environmentOf,
   FETCH,
   grantsAuthority,
+  isWritesSetting,
   itemOf,
   LOCAL_READ,
   LOCAL_WRITE,
   modelCatalogueCommand,
   settingRows,
+  writesRows,
 } from "@wirecat/cli-core"
 import { type Command, Option } from "commander"
 import {
@@ -72,7 +76,7 @@ const refuseUnsafe = (at: readonly string[]) => {
 
 export const installConfigCommands = (
   program: Command,
-  { env, selected, output, streams, policyFlags, profileWord }: CommandContext,
+  { env, selected, output, streams, policyFlags, profileWord, options }: CommandContext,
 ) => {
   const known = () => permissionNames(policyFlags().permissionKeys ?? new Set<string>())
   /** The file as written; one that is not JSON cannot be changed by a command, only by hand. */
@@ -89,6 +93,16 @@ export const installConfigCommands = (
     if (!isNode(profiles[name])) throw unknownProfile(name, Object.keys(profiles).sort())
     return { at: ["profiles", name], scope: name }
   }
+  const switchWrites = (command: Command, setting: string, value: string | undefined, defaults?: boolean) => {
+    if (defaults)
+      throw new CliError("validation_error", `${setting} is for the whole computer — --defaults does not apply`)
+    const changed = changeWrites(DRIVE_APP, env, setting, value, {
+      agent: options.mcp,
+      terminal: environmentOf(command).tty ?? process.stdin.isTTY === true,
+    })
+    output(itemOf(changed.result))
+    streams.diagnostic(`${changed.note}\n`)
+  }
 
   const config = annotate(program.command("config"), { effects: LOCAL_READ }).description(
     "read and change settings; credentials are kept apart",
@@ -104,6 +118,7 @@ export const installConfigCommands = (
       itemOf({
         ...(knownOnly(file.config, known()) as unknown as Node),
         settings: settingRows(file.raw, configuration.declaredSettings),
+        store_settings: writesRows(DRIVE_APP, env),
       }),
     )
     for (const issue of file.issues)
@@ -121,11 +136,12 @@ export const installConfigCommands = (
   )
     .argument(
       "<key>",
-      "max_text_chars, picture_search, transcripts, transcript_words, google_client_id, max_add_profiles, record, record_input, keep_runs_for_days, keep_successful_runs_for_days, runs_size_limit_mb, shared AI settings, permissions.<key> or models.<purpose>.<field>",
+      "writes, writes.all, max_text_chars, picture_search, transcripts, transcript_words, google_client_id, max_add_profiles, record, record_input, keep_runs_for_days, keep_successful_runs_for_days, runs_size_limit_mb, shared AI settings, permissions.<key> or models.<purpose>.<field>",
     )
-    .argument("<json-value>", "the new value, as JSON")
+    .argument("<json-value>", "the new value, as JSON; writes and writes.all take on or off")
     .option("--defaults", "change the defaults instead of this profile")
-    .action((key: string, raw: string, args: { defaults?: boolean }) => {
+    .action((key: string, raw: string, args: { defaults?: boolean }, command: Command) => {
+      if (isWritesSetting(key)) return switchWrites(command, key, raw, args.defaults)
       const file = editable()
       const { at: scope, scope: name } = scopeOf(file, args.defaults)
       const setting = settingAt(key)
@@ -177,7 +193,8 @@ export const installConfigCommands = (
   )
     .argument("<key>", "the setting, permissions.<key> or models.<purpose>.<field>; any key, known or not")
     .option("--defaults", "change the defaults instead of this profile")
-    .action((key: string, args: { defaults?: boolean }) => {
+    .action((key: string, args: { defaults?: boolean }, command: Command) => {
+      if (isWritesSetting(key)) return switchWrites(command, key, undefined, args.defaults)
       const file = editable()
       // The unset `doctor` gives for a problem outside any profile: reached with no profile typed.
       const root =

@@ -24,6 +24,8 @@ import {
   fetchesOnly,
   hasSharedContract,
   inRun,
+  isLogin,
+  isWritesSetting,
   itemOf,
   LOCAL_READ,
   levelFor,
@@ -239,7 +241,7 @@ const installDrive = (program: Command) => {
   const signedIn = async (name: string, scope?: string) => {
     const { authorizedClient, checkAuthorization } = await import("./tokens.js")
     const client = authorizedClient(env, name, environment().keyring, signal())
-    await checkAuthorization(client, scope)
+    await checkAuthorization(client, name, scope)
     return client
   }
   const source = async (profile?: string) => {
@@ -574,6 +576,9 @@ const installDrive = (program: Command) => {
       if (profileWord() ?? env.DRIVE_PROFILE ?? env.DRIVE_PROFILE_LOCK) selected()
       return
     }
+    // The write switches belong to the computer, not a profile; changeWrites decides who may turn them on.
+    if ((words === "config set" || words === "config unset") && isWritesSetting(action.args[0] ?? ""))
+      return previewWrite()
     // The action picks the profile, the defaults or the top of the file, so a broken file can still be repaired.
     if (words === "config unset" && !agent() && !profileWord()) {
       refuseUnderReadOnly(env, "change a setting")
@@ -650,7 +655,8 @@ const installDrive = (program: Command) => {
     const mutates = method ? apiMethod(method).mutates : writes(metadata.effects)
     const writesNothing = words === "files download" && action.opts().output === undefined
     const key = method ? `api.${method}` : path.join(".")
-    const fetches = !method && fetchesOnly(action)
+    // A sign-in or sign-out changes no Drive data, so the write switches must leave the owner a way in.
+    const fetches = !method && (fetchesOnly(action) || isLogin(action))
     for (const permission of method ? methodPolicyKeys(method) : [key])
       await checkPolicy(env, selected(), permission, mutates, { ...flags, fetches, writesNothing }, askOnce)
     checkedMethod = method

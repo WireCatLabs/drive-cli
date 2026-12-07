@@ -127,7 +127,7 @@ drive personal comments list FILE_ID
 drive personal permissions list FILE_ID
 drive personal revisions get FILE_ID REVISION_ID
 drive shared-drives
-drive personal session start --client-file /path/to/client.json --grant write
+drive personal session start --client-file /path/to/client.json
 drive personal files mkdir 'Research' --parent FOLDER_ID
 drive personal files upload ./backup.db.zst --parent FOLDER_ID
 drive personal files copy FILE_ID --name 'Review copy' --parent FOLDER_ID
@@ -143,8 +143,8 @@ drive personal api call drive.about.get --params '{"fields":"user,storageQuota"}
 drive personal api call docs.documents.batchUpdate --allow-writes --params '{"documentId":"DOC_ID"}' --body '{"requests":[]}'
 ```
 
-Creation, movement and editing require the explicit `--grant write` (`drive`). Listing and
-ingestion use `drive.readonly` by default. Activity needs `--grant activity`; installed-app methods
+Creation, movement and editing require the `drive` scope, which sign-in asks for by default. A sign-in with
+`--access read` holds `drive.readonly` only, enough for listing and ingestion. Activity needs `--grant activity`; installed-app methods
 need `session start --grant apps` (`drive.apps.readonly`). Generating file IDs needs the write grant
 even though it is a read-style method. See Google's [apps scope](https://developers.google.com/workspace/drive/api/reference/rest/v3/apps/list)
 and [file-ID scope](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/generateIds).

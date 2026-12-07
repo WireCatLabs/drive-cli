@@ -433,7 +433,9 @@ describe("MCP marks missing Google grants unavailable", () => {
             availability: {
               available: false,
               permission: "oauth.scope",
-              reason: expect.stringContaining("the OAuth grant needs"),
+              reason: expect.stringMatching(
+                /the sign-in lacks the .* permission; to add it: drive default session start/,
+              ),
             },
           })
       } finally {

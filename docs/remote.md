@@ -36,7 +36,7 @@ stdin/stdout connection keeps working as before.
 - **Profile permissions decide what the app may change.** `deny` and `readonly` block writes;
   `ask` and `allow` let an MCP write run without asking you. Only the app may still ask, and that
   depends on its own settings. Google sign-in and file roles stay independent:
-  a write also needs the write grant: reconnect with `--grant write`
+  a write also needs a sign-in that allows changes, the default; one made with `--access read` reconnects without it
   ([recipes](recipes.md), [configuration](configuration.md), [security](security.md)).
 - **The computer that runs `drive` must stay on.** To use it from a phone, run all of this on a small
   server that is always on, and connect your Google account there.
