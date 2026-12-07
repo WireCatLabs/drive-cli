@@ -263,8 +263,8 @@ from the table, use the manual scope entry field.
 | `https://www.googleapis.com/auth/drive.apps.readonly` | Optional installed-Drive-application metadata with `--grant apps` |
 
 The first scope is enough for the default sign-in; declare the second too if you will sign in with `--access read`.
-Declare an optional scope only if you will use its flag; the CLI requests it only when you pass that flag, and keeps
-asking for it at later sign-ins of the same profile. A separate Docs scope is not needed: Docs operations accept these Drive
+Declare an optional scope only if you will use its flag. The CLI first asks for it when you pass that flag; once
+granted, later sign-ins of the same profile keep it. A separate Docs scope is not needed: Docs operations accept these Drive
 grants. Folder
 selection limits local ingestion; the granted Google read permission covers the account's Drive.
 See Google's [Drive scope reference](https://developers.google.com/workspace/drive/api/guides/api-specific-auth)

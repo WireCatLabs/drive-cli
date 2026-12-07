@@ -30,7 +30,7 @@ export const grantAvailability = (program: Command, env: NodeJS.ProcessEnv, keyr
     if (!granted || covers(granted, required)) return undefined
     return {
       available: false,
-      reason: `the OAuth grant needs ${required}; ${scopeMissingMessage(profile, granted, required)}`,
+      reason: scopeMissingMessage(profile, granted, required),
       permission: "oauth.scope",
     }
   }

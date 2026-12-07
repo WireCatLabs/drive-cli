@@ -161,8 +161,8 @@ describe("drive session on cli-core's oauthSessionCommand", () => {
 
     expect(g.authorized[0]?.searchParams.get("scope")).toBe(`${WRITE_SCOPE} ${APPS_SCOPE}`)
     expect(streams.stderr.join("")).toContain(
-      "Asking Google for: read and change your Drive files (drive), see installed Drive apps (drive.apps.readonly); " +
-        "read only: add --access read",
+      "This profile was read-only; this sign-in adds write. Asking Google for: read and change your Drive files " +
+        "(drive), see installed Drive apps (drive.apps.readonly); read only: add --access read",
     )
   })
 
@@ -221,7 +221,9 @@ describe("drive session on cli-core's oauthSessionCommand", () => {
     await createProgram({ env: f.env, keyring, streams }).parseAsync(["default", "session", "status"], {
       from: "user",
     })
-    expect(streams.stderr.join("")).toContain("sign-in is read-only — for write: drive default session start")
+    expect(streams.stderr.join("")).toContain(
+      "sign-in is read-only; for write: drive default session start — the owner runs it",
+    )
 
     keyring.set("drive-cli", sessionAccount("default"), entryWith(WRITE_SCOPE))
     expect(await drive({ env: f.env, keyring }, ["default", "session", "status"])).toMatchObject({

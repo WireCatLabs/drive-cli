@@ -51,7 +51,6 @@ const START_OPTIONS = [
     "--client-id <id>",
     "your own Desktop OAuth client ID, used instead of WireCat's; its secret comes from DRIVE_GOOGLE_CLIENT_SECRET",
   ),
-  // No default: an explicit `read` is what drops a write the profile held.
   new Option(
     "--access <level>",
     "write (the default): read and change Drive files and Docs; read: read them only",
@@ -70,7 +69,8 @@ const ASKED: Record<string, string> = {
   [APPS_SCOPE]: "see installed Drive apps (drive.apps.readonly)",
 }
 
-const askedLine = (scopes: readonly string[]) =>
+const askedLine = (scopes: readonly string[], widens: boolean) =>
+  (widens ? "This profile was read-only; this sign-in adds write. " : "") +
   `Asking Google for: ${scopes.map((scope) => ASKED[scope] ?? scope).join(", ")}` +
   (scopes.includes(WRITE_SCOPE) ? "; read only: add --access read" : "; to allow changes: leave out --access read")
 
@@ -104,12 +104,14 @@ export const sessionCommand = (context: CommandContext): Command => {
       const profile = context.selected()
       const signedIn = steps && Object.hasOwn(readConfig(context.env).profiles, profile)
       const { grantedScopes } = await import("../tokens.js")
-      const held = signedIn ? grantsOf(grantedScopes(context.env, profile, context.options.keyring) ?? []) : []
+      const heldScopes = signedIn ? (grantedScopes(context.env, profile, context.options.keyring) ?? []) : []
+      const held = grantsOf(heldScopes)
+      const widens = access === undefined && accessOf(heldScopes) === "read"
       const extras = EXTRAS.filter((extra) => grant.has(extra) || held.includes(extra))
       const scopes = [access === "read" ? READ_SCOPE : WRITE_SCOPE, ...extras.map((extra) => GRANT_SCOPES[extra])]
       if (steps) {
-        if (steps.json) steps.progress("scopes", askedLine(scopes))
-        else context.streams.diagnostic(`${askedLine(scopes)}\n`)
+        if (steps.json) steps.progress("scopes", askedLine(scopes, widens))
+        else context.streams.diagnostic(`${askedLine(scopes, widens)}\n`)
       }
       return { provider: googleProvider(client), scopes, rotating: false }
     },
@@ -163,7 +165,10 @@ export const sessionCommand = (context: CommandContext): Command => {
         ...(refreshExpiresAt ? { refresh_expires_at: new Date(refreshExpiresAt).toISOString() } : {}),
       }
       if (provider === "read")
-        base.streams.diagnostic(`sign-in is read-only — for write: drive ${profile} session start\n`)
+        base.streams.diagnostic(
+          `sign-in is read-only; for write: drive ${profile} session start — the owner runs it (a terminal, or ` +
+            "WireCat Desktop); an agent shows this line and does not run it\n",
+        )
       if (!args.check) return answer({ ...state, verified: false })
       refuseOffline(this, "Google")
       const keeper = sessionKeeper({
