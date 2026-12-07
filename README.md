@@ -18,7 +18,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@wirecat/drive-cli"><img src="https://img.shields.io/npm/v/@wirecat/drive-cli" alt="npm"></a>
-  <a href="https://github.com/WireCatLabs/drive-cli/actions/workflows/ci.yml"><img src="https://github.com/WireCatLabs/drive-cli/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/WireCatLabs/drive-cli/actions/workflows/main.yml"><img src="https://github.com/WireCatLabs/drive-cli/actions/workflows/main.yml/badge.svg" alt="CI"></a>
   <a href="https://www.npmjs.com/package/@wirecat/drive-cli"><img src="https://img.shields.io/npm/dm/@wirecat/drive-cli" alt="npm downloads"></a>
   <a href="https://github.com/WireCatLabs/drive-cli/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License: Apache 2.0"></a>
 </p>
@@ -64,7 +64,7 @@ Agent:  (edits 3 lines under "## Risks" in plans/q4.md)
 - **Word, Excel and text files in Drive edited in place.** `files sheets update` changes cells of an uploaded `.xlsx`,
   `files documents update` paragraphs of a `.docx`, and `files update` the text of a Markdown or CSV file. Each
   write needs the `sha256` the file was read at and keeps the replaced content on your computer
-  ([edit a file stored in Drive](docs/usage.md#edit-a-file-stored-in-google-drive)).
+  ([edit a file stored in Drive](https://github.com/WireCatLabs/drive-cli/blob/main/docs/usage.md#edit-a-file-stored-in-google-drive)).
 - **Search that stays on your computer.** Google Docs are read across all their tabs, and a document keeps its identity
   through renames and moves. Keyword search and optional local embeddings come from WireCat's shared search.
 - **Safe to give to an agent.** Reads are the default. Changes in Google need a sign-in with `--grant write`, and
@@ -72,7 +72,7 @@ Agent:  (edits 3 lines under "## Risks" in plans/q4.md)
 - **Free and open source.** Apache 2.0, built on Google's official Node clients.
 
 How it compares with gog, Workspace MCP and rclone, and when another tool fits better:
-[compared with other tools](docs/compare.md).
+[compared with other tools](https://github.com/WireCatLabs/drive-cli/blob/main/docs/compare.md).
 
 ## Quick start
 
@@ -85,10 +85,10 @@ drive personal mirrors sync
 
 `personal` is a name you choose for this Google account. The first sync turns each `.md` file in `./notes` into a
 Google Doc in that folder. Edit a file, run `mirrors sync` again, and only what changed reaches the Doc. The full
-guide, with CSV files as Sheets and what happens on a conflict: [mirror local files with Google](docs/mirrors.md).
+guide, with CSV files as Sheets and what happens on a conflict: [mirror local files with Google](https://github.com/WireCatLabs/drive-cli/blob/main/docs/mirrors.md).
 
-You need Node 22.16+ on the 22.x line or Node 24+. See [installation and Google connection](docs/installation.md).
-Source builds are for [contributors](docs/dev/DEVELOPMENT.md).
+You need Node 22.16+ on the 22.x line or Node 24+. See [installation and Google connection](https://github.com/WireCatLabs/drive-cli/blob/main/docs/installation.md).
+Source builds are for [contributors](https://github.com/WireCatLabs/drive-cli/blob/main/docs/dev/DEVELOPMENT.md).
 
 `drive doctor` shows the version, settings file, profiles and paths without signing in, and `drive upgrade`
 installs a newer version with the package manager that installed drive.
@@ -105,7 +105,7 @@ Ask in plain words. The agent picks the commands.
   OpenClaw look (Hermes with `--for hermes`).
 - **Apps that speak MCP** connect to `drive personal mcp serve`. It serves three tools (search, read, write), and
   an agent can run `mirrors sync` through them. `mirrors watch` runs only from the command line.
-- **ChatGPT and Claude in the browser** reach it with `--http` ([remote MCP](docs/remote.md)).
+- **ChatGPT and Claude in the browser** reach it with `--http` ([remote MCP](https://github.com/WireCatLabs/drive-cli/blob/main/docs/remote.md)).
 
 `drive guide` lists scenarios, the commands for a common task in order, and `drive commands --json` is the full
 command tree. `DRIVE_READ_ONLY=1` refuses every change, as `--read-only` does.
@@ -116,9 +116,9 @@ More: [recipes](https://github.com/WireCatLabs/drive-cli/blob/main/docs/recipes.
 
 Sign in with WireCat's included Google application. Each user approves their own account in the
 browser. Making a shared Google application public for Drive is complex, so Google may refuse
-the sign-in. See [what to do](docs/installation.md#google-shows-an-unverified-app-warning).
+the sign-in. See [what to do](https://github.com/WireCatLabs/drive-cli/blob/main/docs/installation.md#google-shows-an-unverified-app-warning).
 You can also create your own Desktop client as explained in the
-[installation guide](docs/installation.md). Connect your account, then choose a folder to import for search:
+[installation guide](https://github.com/WireCatLabs/drive-cli/blob/main/docs/installation.md). Connect your account, then choose a folder to import for search:
 
 ```sh
 drive personal session start
@@ -127,7 +127,7 @@ drive personal sync --json
 ```
 
 For Google Cloud setup and an isolated first run, follow the
-[browser sign-in and live validation guide](docs/dev/GOOGLE_OAUTH.md).
+[browser sign-in and live validation guide](https://github.com/WireCatLabs/drive-cli/blob/main/docs/dev/GOOGLE_OAUTH.md).
 
 Sign-in opens the system browser and receives Google's callback on a temporary loopback port.
 `--no-browser` prints the URL. `drive.readonly` grants account-wide reading, and our selected-folder
@@ -227,9 +227,9 @@ file listing, copying and moving, trash and restore, folder creation, Docs creat
 permissions, revisions and Shared Drives. Read grants remain the default. JSON API calls require
 explicit flags for mutation and permanent deletion. Google still enforces file roles and API policy.
 
-Read the [knowledge and API command guide](docs/dev/KNOWLEDGE_AND_API.md) for complete examples,
+Read the [knowledge and API command guide](https://github.com/WireCatLabs/drive-cli/blob/main/docs/dev/KNOWLEDGE_AND_API.md) for complete examples,
 permissions, history limits, AI settings and supported request formats. Contributor checks use
-isolated sources and mocked provider requests. See the [testing guide](docs/dev/TESTING.md).
+isolated sources and mocked provider requests. See the [testing guide](https://github.com/WireCatLabs/drive-cli/blob/main/docs/dev/TESTING.md).
 
 ## Storage and coverage
 
