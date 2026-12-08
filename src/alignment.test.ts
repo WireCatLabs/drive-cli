@@ -351,6 +351,8 @@ describe("MCP derived from the same guarded command tree", () => {
         writes: true,
         availability: { available: false },
       })
+      for (const command of ["store import", "store migrate"])
+        expect(await availabilityOf(readOnly.client, command)).toMatchObject({ writes: true })
       expect(await callTool(readOnly.client, "drive_read", "api drive-files-get", { file_id: "doc-a" })).toMatchObject({
         structuredContent: { item: { id: "doc-a" } },
       })
