@@ -1,7 +1,5 @@
 import { join } from "node:path"
 import { CliError } from "@wirecat/cli-base"
-import type { CommandInfo } from "@wirecat/cli-base/commands"
-import { writes } from "@wirecat/cli-base/standards"
 import {
   CEILING_KEY,
   ceilingRefusal,
@@ -21,7 +19,7 @@ import {
 } from "@wirecat/cli-core"
 import { inspectConfig, paths, refusal } from "./config.js"
 import { DRIVE_APP } from "./identity.js"
-import { DEFAULT_LEVELS as defaults, methodPolicyKeys, permissionNames } from "./policy-keys.js"
+import { DEFAULT_LEVELS as defaults, permissionNames } from "./policy-keys.js"
 import { VERSION } from "./version.js"
 
 export { DEFAULT_LEVELS, methodPolicyKeys, permissionKeys, permissionNames } from "./policy-keys.js"
@@ -34,11 +32,14 @@ export interface PolicyFlags {
   yes?: boolean
   allowDangerous?: boolean
   dryRun?: boolean
-  /** Only fetches from Google into the local store (`fetchesOnly`): a `readonly` level lets it run, `deny` does not. */
-  fetches?: boolean
+  /**
+   * Changes nothing in Google (`changesSource` is false: a sync, a download, tags, notes): a `readonly` level lets it
+   * run, as cli-core's `readonly` and `drive_read` do; `deny`, `--read-only` and the read-only lock do not.
+   */
+  staysLocal?: boolean
   /**
    * Writes nothing this run though its effects say it may (`files download` without `--output`): the read-only lock
-   * and `--read-only` let it read, while a `readonly` level still refuses it, as cli-core's MCP check does.
+   * and `--read-only` let it read.
    */
   writesNothing?: boolean
   /** The keys this program checks (`permissionKeys`); with them, a permission naming no command is refused. */
@@ -136,12 +137,12 @@ export const checkPolicy = async (
   const { levels, readOnly, lock, ceiling } = policySettings(env, profile, flags)
   const { level } = levelFor(levels, key, defaults)
   if (mutates && !flags.writesNothing && lock) throw readOnlyRefusal(lock, "change local or Google data")
-  const fetchOnly = flags.fetches === true && flags.readOnly !== true
-  if (mutates && !fetchOnly && ceiling === "readonly" && level !== "deny" && flags.readOnly !== true)
+  const staysLocal = flags.staysLocal === true && flags.readOnly !== true
+  if (mutates && !staysLocal && ceiling === "readonly" && level !== "deny" && flags.readOnly !== true)
     throw ceilingRefusal(key, DRIVE_APP.command, setupCeilingSource(env, DRIVE_APP.command))
   // Left for a run that writes nothing: only the setup ceiling, which is a level, not a lock.
   const shut = flags.writesNothing ? readOnly && lock === undefined && flags.readOnly !== true : readOnly
-  if (level === "deny" || (mutates && !fetchOnly && (shut || level === "readonly")))
+  if (level === "deny" || (mutates && !staysLocal && (shut || level === "readonly")))
     throw new CliError("permission_error", "profile policy refuses this operation", {
       reason: "policy.denied",
       permission: key,
@@ -185,25 +186,4 @@ export const guardedGoogleWrite = async <T>(
     warn: () => {},
   })
   return guardedWrite(guard, { chatId: null, kind: "edit", key, operationId }, act)
-}
-
-export const discoveryAvailability = (
-  command: Pick<CommandInfo, "path" | "effects" | "api_operation">,
-  settings: ReturnType<typeof policySettings>,
-  authority = false,
-  mcp = false,
-) => {
-  if (mcp && authority && !["ask", "allow"].includes(levelFor(settings.levels, "mcp.authority").level))
-    return { available: false, reason: "the profile keeps mcp.authority off", permission: "mcp.authority" }
-  if (!mcp && command.path.join(" ") === "config set")
-    return settings.lock ? { available: false, reason: "the process is read-only" } : { available: true }
-  if (writes(command.effects) && settings.readOnly) return { available: false, reason: "the profile is read-only" }
-  const keys = command.api_operation ? methodPolicyKeys(command.api_operation) : [command.path.join(".")]
-  const denied = keys.find((key) => {
-    const level = levelFor(settings.levels, key).level
-    return level === "deny" || (writes(command.effects) && level === "readonly")
-  })
-  return denied
-    ? { available: false, reason: `the profile does not allow ${denied}`, permission: denied }
-    : { available: true }
 }

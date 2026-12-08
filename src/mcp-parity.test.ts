@@ -5,7 +5,7 @@ import type { Level } from "@wirecat/cli-core"
 import { describe, expect, it, vi } from "vitest"
 import { readConfig, writeConfig } from "./config.js"
 import { callTool, mcpClient } from "./testing/mcp.js"
-import { testProgram as createProgram, fixture } from "./testing.js"
+import { commandResult, testProgram as createProgram, fixture } from "./testing.js"
 
 const setup = () => {
   const f = fixture()
@@ -139,6 +139,49 @@ describe("MCP parity and authority", () => {
     } finally {
       await close()
     }
+  })
+
+  it("runs local work at a readonly level in a terminal and through drive_read, and only Google writes are refused", async () => {
+    const t = setup()
+    const call = vi.fn()
+    const options = (env = t.env) => ({ env, keyring: memoryKeyring(), api: { call }, source: async () => t.source })
+    const terminal = async (...args: string[]) => {
+      const streams = captureStreams()
+      await createProgram({ ...options(), streams }).parseAsync(["default", ...args, "--json"], { from: "user" })
+      return commandResult(streams.stdout.join(""))
+    }
+    await terminal("sync")
+    t.setPermissions({ tags: "readonly", notes: "readonly", files: "readonly" })
+    expect((await terminal("tags", "add", "doc-a", "budget")).tags).toEqual(["budget"])
+    await expect(terminal("files", "copy", "doc-a")).rejects.toMatchObject({ code: "permission_error" })
+    await expect(terminal("--read-only", "tags", "add", "doc-a", "locked")).rejects.toMatchObject({
+      code: "permission_error",
+    })
+    const server = await mcpClient(options())
+    try {
+      const read = (command: string, args: Record<string, unknown>) =>
+        callTool(server.client, "drive_read", command, args)
+      expect(await read("tags add", { document: "doc-a", tags: ["review"] })).not.toHaveProperty("isError", true)
+      expect(await read("notes add", { document: "doc-a", text: "Synthetic note" })).not.toHaveProperty("isError", true)
+      expect(await callTool(server.client, "drive_write", "files copy", { file: "doc-a" })).toMatchObject({
+        isError: true,
+        structuredContent: { error: { code: "permission_error" } },
+      })
+    } finally {
+      await server.close()
+    }
+    expect((await terminal("tags", "list", "doc-a")).items).toEqual(
+      expect.arrayContaining([{ tag: "budget" }, { tag: "review" }]),
+    )
+    const locked = await mcpClient(options({ ...t.env, DRIVE_READ_ONLY: "1" }))
+    try {
+      expect(
+        await callTool(locked.client, "drive_read", "tags add", { document: "doc-a", tags: ["locked"] }),
+      ).toMatchObject({ isError: true, structuredContent: { error: { code: "permission_error" } } })
+    } finally {
+      await locked.close()
+    }
+    expect(call).not.toHaveBeenCalled()
   })
 
   it("refuses model downloads under read-only before fetching", async () => {

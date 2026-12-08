@@ -143,7 +143,7 @@ describe("shared CLI policy and execution", () => {
     )
     expect(readConfig(f.env).defaults?.permissions?.files).toBe("readonly")
   })
-  it("blocks local and all equivalent remote mutation paths before touching credentials, stores or network", async () => {
+  it("blocks every equivalent Google write path at readonly before touching credentials, stores or network", async () => {
     const f = fixture()
     const config = readConfig(f.env)
     config.defaults = { permissions: { tags: "readonly", files: "readonly" } }
@@ -151,7 +151,6 @@ describe("shared CLI policy and execution", () => {
     const request = vi.fn(async () => ({}))
     const index = vi.fn(async () => f.index)
     for (const args of [
-      ["tags", "add", "doc-a", "tag"],
       ["files", "copy", "doc-a"],
       ["api", "drive-files-copy", "--file-id", "doc-a"],
     ]) {
