@@ -595,7 +595,7 @@ drive <profile> documents export <document> [options]
 
 | Option | What it does |
 |---|---|
-| `--output <file>` | path of the Markdown file to write; an existing file is refused. |
+| `--output <file>` | path of the Markdown file to write; an existing file is refused; over MCP only a file name, written in the profile's export folder. |
 
 **Example:** `drive personal documents export DOC_ID --output notes.md`
 
@@ -3754,7 +3754,7 @@ drive <profile> files export <file> [options]
 
 | Option | What it does |
 |---|---|
-| `--output <file>` | local file to write. |
+| `--output <file>` | local file to write; over MCP only a file name, written in the profile's export folder. |
 | `--format <format>` | format Google should export. One of: `pdf`, `docx`, `xlsx`, `csv`. |
 | `--replace` | replace an existing output file. |
 
