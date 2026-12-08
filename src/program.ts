@@ -16,12 +16,12 @@ import {
   type CommandAvailability,
   type CommandRuns,
   changesAuthority,
+  changesSource,
   commandRuns,
   commandWords,
   createProgram as createSharedProgram,
   type EventSink,
   environmentOf,
-  fetchesOnly,
   hasSharedContract,
   inRun,
   isLogin,
@@ -656,9 +656,9 @@ const installDrive = (program: Command) => {
     const writesNothing = words === "files download" && action.opts().output === undefined
     const key = method ? `api.${method}` : path.join(".")
     // A sign-in or sign-out changes no Drive data, so the write switches must leave the owner a way in.
-    const fetches = !method && (fetchesOnly(action) || isLogin(action))
+    const staysLocal = !method && (!changesSource(action) || isLogin(action))
     for (const permission of method ? methodPolicyKeys(method) : [key])
-      await checkPolicy(env, selected(), permission, mutates, { ...flags, fetches, writesNothing }, askOnce)
+      await checkPolicy(env, selected(), permission, mutates, { ...flags, staysLocal, writesNothing }, askOnce)
     checkedMethod = method
     if (flags.offline && (method || metadata.effects?.remote !== "none")) throw offlineRefused()
     if (flags.dryRun && !googleOnly(metadata.effects)) preview()

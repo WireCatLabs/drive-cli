@@ -143,7 +143,7 @@ describe("shared CLI policy and execution", () => {
     )
     expect(readConfig(f.env).defaults?.permissions?.files).toBe("readonly")
   })
-  it("blocks local and all equivalent remote mutation paths before touching credentials, stores or network", async () => {
+  it("blocks every equivalent Google write path at readonly before touching credentials, stores or network", async () => {
     const f = fixture()
     const config = readConfig(f.env)
     config.defaults = { permissions: { tags: "readonly", files: "readonly" } }
@@ -151,7 +151,6 @@ describe("shared CLI policy and execution", () => {
     const request = vi.fn(async () => ({}))
     const index = vi.fn(async () => f.index)
     for (const args of [
-      ["tags", "add", "doc-a", "tag"],
       ["files", "copy", "doc-a"],
       ["api", "drive-files-copy", "--file-id", "doc-a"],
     ]) {
@@ -342,7 +341,7 @@ describe("MCP derived from the same guarded command tree", () => {
     const readOnly = await mcpClient({ ...options, env: { ...f.env, DRIVE_READ_ONLY: "1" } })
     try {
       expect(
-        await callTool(readOnly.client, "drive_write", "facts reverse", { document: "doc-a", fact: "fact:1" }),
+        await callTool(readOnly.client, "drive_read", "facts reverse", { document: "doc-a", fact: "fact:1" }),
       ).toMatchObject({
         isError: true,
         structuredContent: { error: { code: "permission_error" } },
@@ -351,6 +350,8 @@ describe("MCP derived from the same guarded command tree", () => {
         writes: true,
         availability: { available: false },
       })
+      for (const command of ["store import", "store migrate"])
+        expect(await availabilityOf(readOnly.client, command)).toMatchObject({ writes: true })
       expect(await callTool(readOnly.client, "drive_read", "api drive-files-get", { file_id: "doc-a" })).toMatchObject({
         structuredContent: { item: { id: "doc-a" } },
       })

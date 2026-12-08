@@ -135,8 +135,11 @@ describe("other people's text in a scheduled agent's run", () => {
     })
     expect(t.download).not.toHaveBeenCalled()
     expect(existsSync(output)).toBe(false)
+    expect(
+      await t.run(["files", "download", "file-1", "--permission", "files.download=readonly"], LOCKED),
+    ).toMatchObject({ id: "file-1" })
     await expect(
-      t.run(["files", "download", "file-1", "--permission", "files.download=readonly"], LOCKED),
+      t.run(["files", "download", "file-1", "--permission", "files.download=deny"], LOCKED),
     ).rejects.toMatchObject({ code: "permission_error" })
   })
   it("leaves the text as Google wrote it outside such a run", async () => {

@@ -1,5 +1,5 @@
 import { annotate } from "@wirecat/cli-base/commands"
-import { itemOf, LOCAL_READ, LOCAL_WRITE, storeInfo, storeMigrateCommand } from "@wirecat/cli-core"
+import { destroysLocalData, itemOf, LOCAL_READ, LOCAL_WRITE, storeInfo, storeMigrateCommand } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { DRIVE_APP } from "../identity.js"
 import { examples } from "../registry.js"
@@ -30,7 +30,8 @@ export const installStoreCommands = (program: Command, context: CommandContext) 
     output(itemOf(await checkStoreImport(env, selected(), source, transferBindings(bindings)))),
   )
   examples(
-    annotate(store.command("import"), { effects: LOCAL_WRITE })
+    // It rebinds the profile to another store and rewrites its checkpoint, so readonly and drive_read refuse it.
+    annotate(destroysLocalData(store.command("import")), { effects: LOCAL_WRITE })
       .description(
         "copy the reviewed document annotations and bind this profile to the selected store; retain the source",
       )
