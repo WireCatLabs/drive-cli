@@ -4505,7 +4505,7 @@ drive models download <model> [options]
 
 **Next usually:** `drive images models download <model>`
 
-**Example:** `drive models download embeddinggemma`
+**Example:** `drive models download embeddinggemma-gpu`
 
 ### `drive models add`
 
