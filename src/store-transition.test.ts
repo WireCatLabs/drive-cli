@@ -15,7 +15,7 @@ import { content, testProgram as createProgram, errorObject, file, fixture } fro
 const principal = "synthetic-principal"
 const legacy = async () => {
   const f = fixture()
-  const path = join(f.env.DRIVE_STATE_DIR as string, "drive.db")
+  const path = join(f.env.WCDRIVE_STATE_DIR as string, "drive.db")
   const store = await openStore({ path, env: f.env, command: "drive" })
   const index = indexOver(store, f.env)
   const doc = content(file("synthetic-document"))
@@ -114,7 +114,7 @@ describe("shared database transition", () => {
   it("requires explicit rescan when a snapshot is missing and clears stale cursors for that rebuild", async () => {
     const f = await legacy()
     await f.store.close()
-    unlinkSync(join(f.env.DRIVE_STATE_DIR as string, "profiles/default/documents/synthetic-document.json"))
+    unlinkSync(join(f.env.WCDRIVE_STATE_DIR as string, "profiles/default/documents/synthetic-document.json"))
     await expect(openIndex(f.env, "default")).rejects.toMatchObject({ details: { reason: "state.snapshot-missing" } })
     const index = await openIndex(f.env, "default", true)
     const state = readState(f.env, "default", principal)

@@ -72,9 +72,9 @@ describe("upgrade", () => {
     expect(spawn).not.toHaveBeenCalled()
   })
 
-  it("is refused under DRIVE_READ_ONLY unless it only checks", async () => {
+  it("is refused under WCDRIVE_READ_ONLY unless it only checks", async () => {
     const spawn = vi.fn(() => 0)
-    const env = { ...fixture().env, DRIVE_READ_ONLY: "1" }
+    const env = { ...fixture().env, WCDRIVE_READ_ONLY: "1" }
     await expect(run(env, ["upgrade"], { update: { ...update, spawn } })).rejects.toMatchObject({
       code: "permission_error",
     })
@@ -84,5 +84,5 @@ describe("upgrade", () => {
 
 it("refuses a new profile named after doctor or upgrade", async () => {
   for (const name of ["doctor", "upgrade"])
-    await expect(run({ ...fixture().env, DRIVE_PROFILE: name }, ["session", "start"])).rejects.toThrow("is a command")
+    await expect(run({ ...fixture().env, WCDRIVE_PROFILE: name }, ["session", "start"])).rejects.toThrow("is a command")
 })

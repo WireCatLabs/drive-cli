@@ -173,7 +173,7 @@ describe("MCP parity and authority", () => {
     expect((await terminal("tags", "list", "doc-a")).items).toEqual(
       expect.arrayContaining([{ tag: "budget" }, { tag: "review" }]),
     )
-    const locked = await mcpClient(options({ ...t.env, DRIVE_READ_ONLY: "1" }))
+    const locked = await mcpClient(options({ ...t.env, WCDRIVE_READ_ONLY: "1" }))
     try {
       expect(
         await callTool(locked.client, "drive_read", "tags add", { document: "doc-a", tags: ["locked"] }),
@@ -186,7 +186,7 @@ describe("MCP parity and authority", () => {
 
   it("refuses model downloads under read-only before fetching", async () => {
     const t = setup()
-    const { read, close } = await t.serve([], { ...t.env, DRIVE_READ_ONLY: "1" })
+    const { read, close } = await t.serve([], { ...t.env, WCDRIVE_READ_ONLY: "1" })
     try {
       expect(await read("models download", { model: "e5-small" })).toMatchObject({
         isError: true,
@@ -201,7 +201,7 @@ describe("MCP parity and authority", () => {
     const t = setup()
     await createProgram({ ...t.options(), streams: captureStreams() }).parseAsync(["default", "sync"], { from: "user" })
     const download = vi.fn(async () => new TextEncoder().encode("plan text"))
-    const server = await mcpClient({ ...t.options({ ...t.env, DRIVE_READ_ONLY: "1" }), download })
+    const server = await mcpClient({ ...t.options({ ...t.env, WCDRIVE_READ_ONLY: "1" }), download })
     const binary = join(t.directory, "download.bin")
     const markdown = join(t.directory, "document.md")
     try {
@@ -229,7 +229,7 @@ describe("MCP parity and authority", () => {
     const output = "document.md"
     try {
       expect(await read("documents export", { document: "doc-a", output })).not.toHaveProperty("isError", true)
-      const written = join(t.options().env?.DRIVE_CACHE_DIR ?? "", "exports", "default", output)
+      const written = join(t.options().env?.WCDRIVE_CACHE_DIR ?? "", "exports", "default", output)
       expect(readFileSync(written, "utf8")).toContain("budget decision")
       expect(await read("documents export", { document: "doc-a", output })).toHaveProperty("isError", true)
     } finally {
@@ -255,7 +255,9 @@ describe("MCP parity and authority", () => {
       expect(downloaded).toHaveProperty("isError", true)
       expect(exported).toHaveProperty("isError", true)
       expect(existsSync(markdown)).toBe(false)
-      expect(existsSync(join(t.options().env?.DRIVE_CACHE_DIR ?? "", "exports", "default", "download.bin"))).toBe(false)
+      expect(existsSync(join(t.options().env?.WCDRIVE_CACHE_DIR ?? "", "exports", "default", "download.bin"))).toBe(
+        false,
+      )
       expect(download).not.toHaveBeenCalled()
     } finally {
       await server.close()

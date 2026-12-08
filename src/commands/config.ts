@@ -201,10 +201,10 @@ export const installConfigCommands = (
         !args.defaults &&
         profileWord() === undefined &&
         file.issues.some((issue) => issue.fix === `drive config unset ${key}`)
-      if ((root || args.defaults) && env.DRIVE_PROFILE_LOCK)
+      if ((root || args.defaults) && env.WCDRIVE_PROFILE_LOCK)
         throw new CliError(
           "permission_error",
-          `this process is locked to profile ${env.DRIVE_PROFILE_LOCK} (DRIVE_PROFILE_LOCK) — ${root ? key : "--defaults"} changes other profiles`,
+          `this process is locked to profile ${env.WCDRIVE_PROFILE_LOCK} (WCDRIVE_PROFILE_LOCK) — ${root ? key : "--defaults"} changes other profiles`,
         )
       const { at: scope, scope: name } = root ? { at: [], scope: "file" } : scopeOf(file, args.defaults)
       const at = [...scope, ...(root ? key.split(".") : settingAt(key))]

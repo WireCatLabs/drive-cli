@@ -50,7 +50,7 @@ const START_OPTIONS = [
   new Option("--client-file <file>", "path to your own Desktop OAuth client JSON, used instead of WireCat's"),
   new Option(
     "--client-id <id>",
-    "your own Desktop OAuth client ID, used instead of WireCat's; its secret comes from DRIVE_GOOGLE_CLIENT_SECRET",
+    "your own Desktop OAuth client ID, used instead of WireCat's; its secret comes from WCDRIVE_GOOGLE_CLIENT_SECRET",
   ),
   new Option(
     "--access <level>",
@@ -98,7 +98,7 @@ export const sessionCommand = (context: CommandContext): Command => {
       const client = application(context.env, { file: clientFile, clientId, profile: context.selected() })
       if (steps && !client.clientSecret)
         context.streams.diagnostic(
-          "your Google app has no secret here, and Google refuses a Desktop app without one: set DRIVE_GOOGLE_CLIENT_SECRET\n",
+          "your Google app has no secret here, and Google refuses a Desktop app without one: set WCDRIVE_GOOGLE_CLIENT_SECRET\n",
         )
       // Only `session start` gets steps; a new sign-in replaces every scope, so it asks again for the extras held. A
       // profile enters the config only once signed in, so a first sign-in never opens the keyring here.

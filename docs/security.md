@@ -40,7 +40,7 @@ The bundled Desktop OAuth client ID and accompanying client secret identify Wire
 application. They do not grant access to an account. Google treats installed applications as
 public clients that cannot keep this identity confidential; each user must grant their own
 access. Account access and refresh tokens remain private and are never bundled. `session start`
-picks the application in this order: `--client-file` or `--client-id`, then `DRIVE_GOOGLE_CLIENT_ID`, then the
+picks the application in this order: `--client-file` or `--client-id`, then `WCDRIVE_GOOGLE_CLIENT_ID`, then the
 profile's or the defaults' `google_client_id` setting, then WireCat's included identity. `drive doctor` reports
 which one a profile without its own setting would use, as `oauth_client.source`: `flag`, `env`, `config` or
 `constants`. A `--client-file` that other users of the computer can read is refused
@@ -77,7 +77,7 @@ drive personal session end
 ```
 
 This removes the profile's local sign-in credentials and retains settings and cached documents.
-A run with moved folders (`DRIVE_CONFIG_DIR` and the other `DRIVE_*_DIR` variables, or a different `HOME` or XDG
+A run with moved folders (`WCDRIVE_CONFIG_DIR` and the other `WCDRIVE_*_DIR` variables, or a different `HOME` or XDG
 folder) uses your own sign-in but never removes it: there `session end` answers `ended: false` with a `why`
 that says so, and removes only a sign-in made in that run.
 To remove one account and keep the others, run `drive personal account remove --keep-data` (its documents stay

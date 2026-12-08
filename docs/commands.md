@@ -2,7 +2,7 @@
 
 # Drive commands
 
-Look up every supported command and option here. Account operations require an explicit profile: the first word, as in `drive personal documents show DOC_ID`, or `DRIVE_PROFILE`; there is no `--profile`. Help, scenarios, the agent skill, model downloads, discovery, API method listings, schemas, shell completion, `doctor` and `upgrade` do not select an account. See [recipes](recipes.md) for complete workflows and [import and storage](usage.md) for file-type and disk-use limits.
+Look up every supported command and option here. Account operations require an explicit profile: the first word, as in `drive personal documents show DOC_ID`, or `WCDRIVE_PROFILE`; there is no `--profile`. Help, scenarios, the agent skill, model downloads, discovery, API method listings, schemas, shell completion, `doctor` and `upgrade` do not select an account. See [recipes](recipes.md) for complete workflows and [import and storage](usage.md) for file-type and disk-use limits.
 
 ## Global options
 
@@ -289,7 +289,7 @@ drive <profile> session start [options]
 | `--credential-storage <storage>` | where the sign-in is kept: keyring, which falls back to a private file by itself, or file. Default: `keyring`. |
 | `--answer-stdin` | with --json and no terminal: print each question as a `needs` line on stderr and read its answer, one line, from stdin. |
 | `--client-file <file>` | path to your own Desktop OAuth client JSON, used instead of WireCat's. |
-| `--client-id <id>` | your own Desktop OAuth client ID, used instead of WireCat's; its secret comes from DRIVE_GOOGLE_CLIENT_SECRET. |
+| `--client-id <id>` | your own Desktop OAuth client ID, used instead of WireCat's; its secret comes from WCDRIVE_GOOGLE_CLIENT_SECRET. |
 | `--access <level>` | write (the default): read and change Drive files and Docs; read: read them only. One of: `read`, `write`. |
 | `--grant <scopes>` | also ask for these permissions, comma-separated: activity (read Drive Activity history), apps (see installed Drive apps); write is the default, kept for older commands. |
 

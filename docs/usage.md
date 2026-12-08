@@ -281,8 +281,8 @@ Sync keeps these snapshots: local reads, Markdown export and memories need them.
 search still finds the text, but reads and exports break. To save space, export only the documents another tool
 needs.
 
-The database is shared with other WireCat tools. `DRIVE_STATE_DIR` controls snapshots
-and checkpoints; `MESSAGING_STORE` selects the database. `DRIVE_CACHE_DIR` does not relocate source
+The database is shared with other WireCat tools. `WCDRIVE_STATE_DIR` controls snapshots
+and checkpoints; `MESSAGING_STORE` selects the database. `WCDRIVE_CACHE_DIR` does not relocate source
 snapshots. See [storage settings](configuration.md). Local text and vectors still take disk space
 when you avoid exports; indexing cannot retain search content with zero local storage. When changing
 stores, [preview and copy the existing context](recipes.md#keep-notes-when-changing-databases) instead
@@ -326,7 +326,7 @@ the long-running API download flow and these commands do not support them.
 
 An existing output, including a symlink, is refused before downloading. Pass `--replace` to replace
 it. Results contain the file ID and byte count, without the document name or local output path.
-Both commands write a local file, so `--read-only` and `DRIVE_READ_ONLY=1` refuse them; `--dry-run` previews without
+Both commands write a local file, so `--read-only` and `WCDRIVE_READ_ONLY=1` refuse them; `--dry-run` previews without
 fetching.
 The existing `documents export --output PATH` writes an imported Markdown snapshot offline.
 
@@ -334,7 +334,7 @@ Without `--output`, `files download FILE_ID --json` saves nothing and answers th
 its bytes, for an edit (below). A text longer than 200,000 characters is cut there with `truncated: true` and no
 `sha256`. A PDF, `.docx` or `.xlsx` answers its extracted text, also without a `sha256`: written back, that text would
 replace the document.
-Since it writes nothing here, a read-only run (`--read-only`, `DRIVE_READ_ONLY=1`) reads the text too, and an
+Since it writes nothing here, a read-only run (`--read-only`, `WCDRIVE_READ_ONLY=1`) reads the text too, and an
 agent over MCP runs it with `drive_read`. `--output` is the owner's alone: no MCP tool offers it.
 
 ## Edit a file stored in Google Drive

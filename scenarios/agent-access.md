@@ -11,7 +11,7 @@ steps:
   - run: drive personal mcp serve --read-only
     why: serves three tools on stdio — drive_tools_search, drive_read and drive_write; writes remain refused
 look:
-  - DRIVE_READ_ONLY=1 in the agent's environment does the same as --read-only for every command it runs
+  - WCDRIVE_READ_ONLY=1 in the agent's environment does the same as --read-only for every command it runs
   - commands that need a Google grant the sign-in lacks stay visible with an unavailable reason
 ---
 

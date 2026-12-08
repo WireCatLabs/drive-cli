@@ -33,9 +33,9 @@ export const content = (metadata: FileMetadata, text = "budget decision"): Docum
 export const fixture = (roots = ["root"]) => {
   const directory = mkdtempSync(join(tmpdir(), "drive-test-"))
   const env: NodeJS.ProcessEnv = {
-    DRIVE_CONFIG_DIR: join(directory, "config"),
-    DRIVE_STATE_DIR: join(directory, "state"),
-    DRIVE_CACHE_DIR: join(directory, "cache"),
+    WCDRIVE_CONFIG_DIR: join(directory, "config"),
+    WCDRIVE_STATE_DIR: join(directory, "state"),
+    WCDRIVE_CACHE_DIR: join(directory, "cache"),
     WIRECAT_STATE_DIR: join(directory, "wirecat"),
     MESSAGING_STORE: join(directory, "never-owner.db"),
   }
@@ -215,7 +215,7 @@ export const signIns = (env: NodeJS.ProcessEnv, storage: "keyring" | "file" = "k
     configDir: paths(env).config,
     storage: storage === "keyring" ? "auto" : "file",
     env,
-    isolated: isMovedRun({ appName: "drive-cli", prefix: "DRIVE", env }),
+    isolated: isMovedRun({ appName: "drive-cli", prefix: DRIVE_APP.envPrefix, env }),
     ...(keyring ? { keyring } : {}),
   })
 

@@ -9,7 +9,7 @@ import { commandResult, testProgram as createProgram, fixture } from "./testing.
 
 const setup = () => {
   const f = fixture()
-  const env: NodeJS.ProcessEnv = { ...f.env, HOME: join(f.env.DRIVE_CONFIG_DIR as string, "..", "home") }
+  const env: NodeJS.ProcessEnv = { ...f.env, HOME: join(f.env.WCDRIVE_CONFIG_DIR as string, "..", "home") }
   const config = readConfig(env)
   config.profiles.default = {
     ...(config.profiles.default as NonNullable<typeof config.profiles.default>),
@@ -60,9 +60,9 @@ describe("a global --dry-run on drive's early-return paths", () => {
     t.unchanged()
   })
 
-  it("config set and unset still refuse under DRIVE_READ_ONLY before previewing", async () => {
+  it("config set and unset still refuse under WCDRIVE_READ_ONLY before previewing", async () => {
     const t = setup()
-    t.env.DRIVE_READ_ONLY = "1"
+    t.env.WCDRIVE_READ_ONLY = "1"
     await expect(t.run("default", "--dry-run", "config", "set", "max_text_chars", "2000")).rejects.toMatchObject({
       code: "permission_error",
     })

@@ -182,9 +182,9 @@ describe("shared CLI policy and execution", () => {
       ),
     ).rejects.toThrow("policy")
   })
-  it("refuses every change under DRIVE_READ_ONLY=1 with exit 5, as --read-only does", async () => {
+  it("refuses every change under WCDRIVE_READ_ONLY=1 with exit 5, as --read-only does", async () => {
     const f = fixture()
-    const env = { ...f.env, DRIVE_READ_ONLY: "1" }
+    const env = { ...f.env, WCDRIVE_READ_ONLY: "1" }
     const request = vi.fn(async () => ({}))
     const index = vi.fn(async () => f.index)
     for (const args of [
@@ -194,7 +194,7 @@ describe("shared CLI policy and execution", () => {
     ]) {
       const program = createProgram({ env, api: { call: request }, index, streams: captureStreams() })
       const failure = await program.parseAsync(["default", ...args], { from: "user" }).catch((error) => error)
-      expect(failure).toMatchObject({ code: "permission_error", message: expect.stringContaining("DRIVE_READ_ONLY") })
+      expect(failure).toMatchObject({ code: "permission_error", message: expect.stringContaining("WCDRIVE_READ_ONLY") })
       const code = await run(["default", ...args], {
         env,
         api: { call: request },
@@ -254,7 +254,7 @@ describe("shared CLI policy and execution", () => {
       { from: "user" },
     )
     expect(ask).toHaveBeenCalledOnce()
-    const journal = readFileSync(join(f.env.DRIVE_STATE_DIR as string, "sends/default.jsonl"), "utf8")
+    const journal = readFileSync(join(f.env.WCDRIVE_STATE_DIR as string, "sends/default.jsonl"), "utf8")
     expect(journal).toContain("api.docs.documents.create")
     expect(journal).not.toContain("private-synthetic-title")
     await expect(
@@ -281,7 +281,7 @@ describe("shared CLI policy and execution", () => {
         await callTool(client, "drive_write", "api docs-documents-create", { body: '{"title":"synthetic"}' }),
       ).not.toHaveProperty("isError")
       expect(request).toHaveBeenCalledOnce()
-      expect(readFileSync(join(f.env.DRIVE_STATE_DIR as string, "sends/default.jsonl"), "utf8")).toContain(
+      expect(readFileSync(join(f.env.WCDRIVE_STATE_DIR as string, "sends/default.jsonl"), "utf8")).toContain(
         "api.docs.documents.create",
       )
       request.mockClear()
@@ -300,7 +300,7 @@ describe("shared CLI policy and execution", () => {
     } finally {
       await close()
     }
-    const locked = await mcpClient({ ...options, env: { ...f.env, DRIVE_READ_ONLY: "1" } })
+    const locked = await mcpClient({ ...options, env: { ...f.env, WCDRIVE_READ_ONLY: "1" } })
     try {
       config.defaults = { permissions: { "api.docs.documents.create": "ask" } }
       writeConfig(f.env, config)
@@ -338,7 +338,7 @@ describe("MCP derived from the same guarded command tree", () => {
     const f = fixture()
     const request = vi.fn(async () => ({ id: "doc-a" }))
     const options = { env: f.env, api: { call: request } }
-    const readOnly = await mcpClient({ ...options, env: { ...f.env, DRIVE_READ_ONLY: "1" } })
+    const readOnly = await mcpClient({ ...options, env: { ...f.env, WCDRIVE_READ_ONLY: "1" } })
     try {
       expect(
         await callTool(readOnly.client, "drive_read", "facts reverse", { document: "doc-a", fact: "fact:1" }),
@@ -382,9 +382,9 @@ describe("MCP derived from the same guarded command tree", () => {
 })
 describe("MCP read-only discovery", () => {
   // The local-only writes (facts reverse, tags add) are refused when called but still listed as available.
-  it.fails("lists every write unavailable under DRIVE_READ_ONLY", async () => {
+  it.fails("lists every write unavailable under WCDRIVE_READ_ONLY", async () => {
     const f = fixture()
-    const { client, close } = await mcpClient({ env: { ...f.env, DRIVE_READ_ONLY: "1" } })
+    const { client, close } = await mcpClient({ env: { ...f.env, WCDRIVE_READ_ONLY: "1" } })
     try {
       for (const command of ["facts reverse", "tags add", "files copy"])
         expect(await availabilityOf(client, command), command).toMatchObject({

@@ -47,7 +47,7 @@ yourself; if none is given, run a command without one and read the profiles the 
   WireCat Desktop (Tools → Google Drive → Manage). Never ask for codes or passwords in the chat.
 - A command that changes a Google file needs a sign-in that allows changes (the default) and the owner's request.
   A refusal for a missing Google permission names one `session start` line: show it to the owner, do not run it. `--read-only`, or
-  `DRIVE_READ_ONLY=1`, refuses every change with exit 5.
+  `WCDRIVE_READ_ONLY=1`, refuses every change with exit 5.
 - `memories extract` sends the document's text to the owner's configured model: ask before running it on a document
   the owner has not named.
 

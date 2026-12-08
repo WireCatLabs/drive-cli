@@ -3019,7 +3019,7 @@
     "storeReset": null,
     "storage": {
       "app": "drive-cli",
-      "env": "DRIVE"
+      "env": "WCDRIVE"
     },
     "settings": null,
     "accountRemove": {

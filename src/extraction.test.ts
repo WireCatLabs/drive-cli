@@ -46,8 +46,8 @@ describe("source-grounded memory extraction", () => {
       const complete = memoryModel(
         {
           ...f.env,
-          DRIVE_MODELS_MEMORIES_PROVIDER: "openai",
-          DRIVE_MODELS_MEMORIES_MODEL: "fixture-model",
+          WCDRIVE_MODELS_MEMORIES_PROVIDER: "openai",
+          WCDRIVE_MODELS_MEMORIES_MODEL: "fixture-model",
           OPENAI_API_KEY: "fixture-model-key",
         },
         "default",

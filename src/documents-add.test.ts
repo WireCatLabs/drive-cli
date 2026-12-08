@@ -172,7 +172,7 @@ describe("documents add", () => {
 
   it("reaches no profile but the locked one", async () => {
     const t = setup()
-    const env = { ...t.env, DRIVE_PROFILE_LOCK: "work" }
+    const env = { ...t.env, WCDRIVE_PROFILE_LOCK: "work" }
     await expect(t.run(["documents", "add", URL, "--profiles", "work,team"], env)).rejects.toMatchObject({
       details: { reason: "profile.locked" },
     })
@@ -298,7 +298,7 @@ describe("documents add", () => {
 
   it("names no other profile while locked, for all, an unknown name or too many", async () => {
     const t = setup()
-    const env = { ...t.env, DRIVE_PROFILE_LOCK: "work" }
+    const env = { ...t.env, WCDRIVE_PROFILE_LOCK: "work" }
     for (const profiles of ["all", "nobody", "work,team", "a,b,c,d,e,f"]) {
       const failure = t.run(["documents", "add", URL, "--profiles", profiles], env).catch((error) => error)
       const error = await failure
@@ -308,7 +308,7 @@ describe("documents add", () => {
     expect(t.source).not.toHaveBeenCalled()
   })
 
-  it("refuses a profile word together with --profiles, and lets --profiles stand over DRIVE_PROFILE", async () => {
+  it("refuses a profile word together with --profiles, and lets --profiles stand over WCDRIVE_PROFILE", async () => {
     const t = setup()
     t.sources.work = { content: t.opened }
     await expect(t.run(["team", "documents", "add", URL, "--profiles", "work"])).rejects.toMatchObject({
@@ -316,9 +316,9 @@ describe("documents add", () => {
       details: { reason: "profile.conflict" },
     })
     expect(t.source).not.toHaveBeenCalled()
-    const chosen = { ...t.env, DRIVE_PROFILE: "team" }
+    const chosen = { ...t.env, WCDRIVE_PROFILE: "team" }
     expect(await t.run(["documents", "add", URL, "--profiles", "work"], chosen)).toMatchObject({ profile: "work" })
-    expect(await t.run(["documents", "add", URL], { ...t.env, DRIVE_PROFILE: "work" })).toMatchObject({
+    expect(await t.run(["documents", "add", URL], { ...t.env, WCDRIVE_PROFILE: "work" })).toMatchObject({
       profile: "work",
     })
   })

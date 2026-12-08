@@ -12,7 +12,7 @@ import { commandResult, testProgram as createProgram, fixture } from "./testing.
 import { observeRequests, operationOf } from "./tokens.js"
 
 const runsOf = (env: NodeJS.ProcessEnv): string[] => {
-  const root = join(env.DRIVE_STATE_DIR as string, "runs")
+  const root = join(env.WCDRIVE_STATE_DIR as string, "runs")
   try {
     return readdirSync(root)
       .filter((day) => !day.startsWith("."))

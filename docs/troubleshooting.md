@@ -58,7 +58,7 @@ drive personal search 'known word' --exact --json
 ## “Name a profile”
 
 Run the command as `drive personal status`, replacing `personal` with the account name you chose, or set
-`DRIVE_PROFILE=personal`. The error lists the profiles here. For the first connection, follow
+`WCDRIVE_PROFILE=personal`. The error lists the profiles here. For the first connection, follow
 [sign-in](installation.md#connect-your-account). For existing profiles, `drive session list`
 shows all configured names.
 
