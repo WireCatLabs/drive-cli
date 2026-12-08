@@ -342,7 +342,7 @@ describe("MCP derived from the same guarded command tree", () => {
     const readOnly = await mcpClient({ ...options, env: { ...f.env, DRIVE_READ_ONLY: "1" } })
     try {
       expect(
-        await callTool(readOnly.client, "drive_write", "facts reverse", { document: "doc-a", fact: "fact:1" }),
+        await callTool(readOnly.client, "drive_read", "facts reverse", { document: "doc-a", fact: "fact:1" }),
       ).toMatchObject({
         isError: true,
         structuredContent: { error: { code: "permission_error" } },

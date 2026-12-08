@@ -143,9 +143,9 @@ describe("MCP parity and authority", () => {
 
   it("refuses model downloads under read-only before fetching", async () => {
     const t = setup()
-    const { write, close } = await t.serve([], { ...t.env, DRIVE_READ_ONLY: "1" })
+    const { read, close } = await t.serve([], { ...t.env, DRIVE_READ_ONLY: "1" })
     try {
-      expect(await write("models download", { model: "e5-small" })).toMatchObject({
+      expect(await read("models download", { model: "e5-small" })).toMatchObject({
         isError: true,
         structuredContent: { error: { code: "permission_error" } },
       })
@@ -170,7 +170,7 @@ describe("MCP parity and authority", () => {
         await callTool(server.client, "drive_read", "files download", { file: "synthetic-file", output: binary }),
       ).toHaveProperty("isError", true)
       expect(
-        await callTool(server.client, "drive_write", "documents export", { document: "doc-a", output: markdown }),
+        await callTool(server.client, "drive_read", "documents export", { document: "doc-a", output: markdown }),
       ).toHaveProperty("isError", true)
       expect(existsSync(binary)).toBe(false)
       expect(existsSync(markdown)).toBe(false)
@@ -182,13 +182,13 @@ describe("MCP parity and authority", () => {
   it("exports Markdown to a new file and never overwrites an existing one", async () => {
     const t = setup()
     await createProgram({ ...t.options(), streams: captureStreams() }).parseAsync(["default", "sync"], { from: "user" })
-    const { write, close } = await t.serve()
+    const { read, close } = await t.serve()
     const output = "document.md"
     try {
-      expect(await write("documents export", { document: "doc-a", output })).not.toHaveProperty("isError", true)
+      expect(await read("documents export", { document: "doc-a", output })).not.toHaveProperty("isError", true)
       const written = join(t.options().env?.DRIVE_CACHE_DIR ?? "", "exports", "default", output)
       expect(readFileSync(written, "utf8")).toContain("budget decision")
-      expect(await write("documents export", { document: "doc-a", output })).toHaveProperty("isError", true)
+      expect(await read("documents export", { document: "doc-a", output })).toHaveProperty("isError", true)
     } finally {
       await close()
     }
@@ -205,7 +205,7 @@ describe("MCP parity and authority", () => {
         file: "synthetic-file",
         output: "download.bin",
       })
-      const exported = await callTool(server.client, "drive_write", "documents export", {
+      const exported = await callTool(server.client, "drive_read", "documents export", {
         document: "doc-a",
         output: markdown,
       })
