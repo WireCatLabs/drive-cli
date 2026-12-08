@@ -540,6 +540,20 @@ const installDrive = (program: Command) => {
     else annotate(command, metadata)
   }
   placeInSections(program)
+  // Over MCP the preAction hook below writes `output` into the profile's export folder, so the field takes a file
+  // name: say so where an agent reads it (MCP tools describe a field by its option's description).
+  for (const words of EXPORTS) {
+    let exporter: Command | undefined = program
+    for (const word of words.split(" ")) exporter = exporter?.commands.find((child) => child.name() === word)
+    const option = exporter?.options.find((one) => one.long === "--output")
+    if (!exporter || !option) continue
+    const describe = () => {
+      option.description += "; over MCP only a file name, written in the profile's export folder"
+    }
+    if (hasSharedContract(exporter))
+      overrideSharedContract(exporter, "Over MCP drive writes an export into the profile's export folder.", describe)
+    else describe()
+  }
   const pathOf = (command: Command) => {
     const path: string[] = []
     for (let at: Command | null = command; at?.parent; at = at.parent) path.unshift(at.name())

@@ -38,7 +38,7 @@ describe("MCP validation through the SDK", () => {
       })
       expect(sheetsResult).toMatchObject({
         isError: true,
-        structuredContent: { error: { code: "validation_error", message: expect.stringContaining("--values") } },
+        structuredContent: { error: { code: "validation_error", message: expect.stringContaining('"values"') } },
       })
       const unknownSheetArgument = await callTool(client, "drive_read", "sheets show", {
         spreadsheet: "synthetic-sheet",
