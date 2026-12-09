@@ -76,8 +76,12 @@ How it compares with gog, Workspace MCP and rclone, and when another tool fits b
 
 ## Quick start
 
+In [WireCat Desktop](https://wirecat.dev/en/download), add Google Drive from the tool list, then choose your account
+and allow access to Drive on the Google page it opens. Or in a terminal:
+
 ```sh
-npm install -g @wirecat/drive-cli
+pnpm add -g @wirecat/drive-cli   # or: npm install -g @wirecat/drive-cli
+drive skill install              # the agent skill, for Claude Code, Codex, Gemini CLI and OpenClaw
 drive personal session start
 drive personal mirrors add ./notes --parent https://drive.google.com/drive/folders/FOLDER_ID
 drive personal mirrors sync
@@ -87,7 +91,9 @@ drive personal mirrors sync
 Google Doc in that folder. Edit a file, run `mirrors sync` again, and only what changed reaches the Doc. The full
 guide, with CSV files as Sheets and what happens on a conflict: [mirror local files with Google](https://github.com/WireCatLabs/drive-cli/blob/main/docs/mirrors.md).
 
-You need Node 22.16+ on the 22.x line or Node 24+. See [installation and Google connection](https://github.com/WireCatLabs/drive-cli/blob/main/docs/installation.md).
+You need Node.js 22.16 or a later 22.x, or Node.js 24 or later.
+
+More: [installation and Google connection](https://github.com/WireCatLabs/drive-cli/blob/main/docs/installation.md).
 Source builds are for [contributors](https://github.com/WireCatLabs/drive-cli/blob/main/docs/dev/DEVELOPMENT.md).
 
 `drive doctor` shows the version, settings file, profiles and paths without signing in, and `drive upgrade`
@@ -130,9 +136,9 @@ For Google Cloud setup and an isolated first run, follow the
 [browser sign-in and live validation guide](https://github.com/WireCatLabs/drive-cli/blob/main/docs/dev/GOOGLE_OAUTH.md).
 
 Sign-in opens the system browser and receives Google's callback on a temporary loopback port.
-`--no-browser` prints the URL. It asks for `drive`, which reads and changes the account's files; `--access read`
-asks for `drive.readonly` instead, and mirrors and other remote changes then need a new sign-in without it. Our
-selected-folder scope limits ingestion. History events need `session start --grant activity`; a later sign-in of
+`--no-browser` prints the URL. It asks for `drive`, which reads and changes the account's files. `--access read`
+asks for `drive.readonly` instead, and then mirrors and other remote changes need a new sign-in without it. Our
+selected-folder scope limits ingestion. History events need `session start --grant activity`, and a later sign-in of
 the profile keeps it.
 
 Credentials use the OS keyring. Where it fails, drive uses an owner-only private file without
