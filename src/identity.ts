@@ -34,6 +34,8 @@ export const DESKTOP: ManifestIdentity & { hosts: readonly string[] } = {
         label: "Browser",
         words: ["{profile}", "session", "start", "--json"],
         clientFile: "--client-file",
+        readOnly: ["--access", "read"],
+        readOnlyMinVersion: "0.82.0",
       },
     ],
   },

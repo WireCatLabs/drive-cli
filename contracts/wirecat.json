@@ -148,7 +148,7 @@
         "mcp",
         "add"
       ],
-      "summary": "add this profile's local MCP server to Codex, Claude Code or Hermes Agent",
+      "summary": "add this profile's local MCP server to Codex, Claude Code or Hermes Agent,…",
       "effects": {
         "remote": "none",
         "local": "write"
@@ -2915,7 +2915,12 @@
             "start",
             "--json"
           ],
-          "clientFile": "--client-file"
+          "clientFile": "--client-file",
+          "readOnly": [
+            "--access",
+            "read"
+          ],
+          "readOnlyMinVersion": "0.82.0"
         }
       ]
     },
