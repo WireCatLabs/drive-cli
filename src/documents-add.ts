@@ -18,7 +18,7 @@ const HOW = "drive <profile> documents add <url>, or --profiles <a,b|all>"
 
 /**
  * The profiles `documents add` tries, in the order the owner named them: `--profiles a,b|all`, else the profile
- * word or DRIVE_PROFILE. None is picked for him. A process locked to one profile reaches that one only, and its
+ * word or WCDRIVE_PROFILE. None is picked for him. A process locked to one profile reaches that one only, and its
  * refusals name no other profile.
  */
 export const profilesToAdd = (

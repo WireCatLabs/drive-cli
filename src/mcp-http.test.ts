@@ -236,7 +236,7 @@ describe("drive mcp serve --http", () => {
   it("lets --profiles name only the locked profile", async () => {
     const f = fixture()
     addWork(f)
-    const { running } = await run({ ...f, env: { ...f.env, DRIVE_PROFILE_LOCK: "default" } }, [
+    const { running } = await run({ ...f, env: { ...f.env, WCDRIVE_PROFILE_LOCK: "default" } }, [
       "mcp",
       "revoke",
       "--profiles",
@@ -255,10 +255,10 @@ describe("drive mcp serve --http", () => {
     expect(existsSync(tokenFile(f, "default"))).toBe(true)
   })
 
-  it("refuses mcp revoke under DRIVE_READ_ONLY and keeps the logins", async () => {
+  it("refuses mcp revoke under WCDRIVE_READ_ONLY and keeps the logins", async () => {
     const f = fixture()
     saveTokens(f, "default")
-    const { running } = await run({ ...f, env: { ...f.env, DRIVE_READ_ONLY: "1" } }, [
+    const { running } = await run({ ...f, env: { ...f.env, WCDRIVE_READ_ONLY: "1" } }, [
       "default",
       "mcp",
       "revoke",

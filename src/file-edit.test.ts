@@ -144,7 +144,7 @@ describe("files update", () => {
     expect(done).toMatchObject({ path: "notes-id", sha256: sha256(NEW), replaced: { sha256: sha256(OLD) } })
     expect(t.drive.text("notes-id")).toBe(NEW)
     expect(t.drive.uploads).toEqual([{ id: "notes-id", mime: "text/markdown" }])
-    expect(done.replaced.kept_at.startsWith(join(t.env.DRIVE_STATE_DIR ?? "", "profiles", "default"))).toBe(true)
+    expect(done.replaced.kept_at.startsWith(join(t.env.WCDRIVE_STATE_DIR ?? "", "profiles", "default"))).toBe(true)
     expect(readFileSync(done.replaced.kept_at, "utf8")).toBe(OLD)
 
     expect(await t.run(["history", "notes-id"])).toMatchObject({

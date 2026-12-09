@@ -427,7 +427,7 @@ it does not convert local Markdown into a formatted Google Doc.
 
 An app on your computer that connects to MCP servers can run `drive` for you, even an agent without terminal
 access. Set the program to `drive` and its arguments to `personal mcp serve`. Add `--read-only` when the app must not
-change anything: every tool call then runs as under `DRIVE_READ_ONLY=1`. The connected account must be on the computer running this server. To give one agent
+change anything: every tool call then runs as under `WCDRIVE_READ_ONLY=1`. The connected account must be on the computer running this server. To give one agent
 several accounts, use `mcp serve --profiles work,personal` or `--profiles all`; each tool call then names its
 profile. Plain `drive mcp serve`, with no profile, refuses and lists the profiles.
 

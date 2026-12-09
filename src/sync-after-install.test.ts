@@ -8,7 +8,7 @@ import { run } from "./program.js"
 import { fixture } from "./testing.js"
 
 // The kit writes the profile's levels into a config of its own; they go into the fixture's, which holds the profile.
-const LEVELS_DIR = "DRIVE_TEST_LEVELS_DIR"
+const LEVELS_DIR = "WCDRIVE_TEST_LEVELS_DIR"
 
 describe("sync runs right after install, whatever the shared WireCat config holds", () => {
   for (const one of syncAfterInstallCases({

@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest"
 import { commandResult, testProgram as createProgram, file, fixture } from "./testing.js"
 
 const MARK = "0123456789abcdef"
-const LOCKED = { DRIVE_READ_ONLY: "1", DRIVE_UNTRUSTED_MARK: MARK }
+const LOCKED = { WCDRIVE_READ_ONLY: "1", WCDRIVE_UNTRUSTED_MARK: MARK }
 const OPEN = `⟦untrusted:${MARK} source=`
 
 const row = {
@@ -131,7 +131,7 @@ describe("other people's text in a scheduled agent's run", () => {
     t.download.mockClear()
     await expect(t.run(["files", "download", "file-1", "--output", output], LOCKED)).rejects.toMatchObject({
       code: "permission_error",
-      message: expect.stringContaining("DRIVE_READ_ONLY"),
+      message: expect.stringContaining("WCDRIVE_READ_ONLY"),
     })
     expect(t.download).not.toHaveBeenCalled()
     expect(existsSync(output)).toBe(false)

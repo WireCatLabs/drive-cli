@@ -30,8 +30,8 @@ certify Google's formula calculation, table detection, formatting preservation o
 Every test file runs inside the shared sandbox from `@wirecat/cli-base/testing/setup`, listed in
 `setupFiles` ([WC-TEST-1](https://github.com/WireCatLabs/cli-base/blob/main/docs/standards/testing.md#wc-test-1--point-every-path-a-test-could-write-at-a-temporary-directory)).
 It gives the file its own temporary, home and XDG folders and removes them when the file is done. `fixture()` in
-`src/testing.ts` makes its `drive-test-*` directory inside that temporary folder and points DRIVE_CONFIG_DIR,
-DRIVE_STATE_DIR, DRIVE_CACHE_DIR, MESSAGING_STORE and WIRECAT_STATE_DIR into it, so the directory goes with the
+`src/testing.ts` makes its `drive-test-*` directory inside that temporary folder and points WCDRIVE_CONFIG_DIR,
+WCDRIVE_STATE_DIR, WCDRIVE_CACHE_DIR, MESSAGING_STORE and WIRECAT_STATE_DIR into it, so the directory goes with the
 sandbox. No owner's config, credential, database or model cache is used. The real keyring throws; a test that
 signs in passes `memoryKeyring()`. Every connection to anything but this machine is refused; the boundary suites
 above add their own stricter socket checks on top.

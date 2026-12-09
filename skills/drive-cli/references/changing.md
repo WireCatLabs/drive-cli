@@ -20,7 +20,7 @@ A text, `.docx` or `.xlsx` file stored in Drive:
 
 Never write back a text with `truncated: true` or with no `sha256`.
 
-`--read-only`, or `DRIVE_READ_ONLY=1` in the environment, refuses every change with exit 5.
+`--read-only`, or `WCDRIVE_READ_ONLY=1` in the environment, refuses every change with exit 5.
 
 ## MCP
 

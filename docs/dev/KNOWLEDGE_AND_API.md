@@ -93,11 +93,11 @@ The shared store owns persistence, state transitions, evidence references and se
 runs within this document and reports when the document's own result limit is reached.
 
 Extraction uses cli-core's public modelGateway, AI settings schema and provider adapters.
-Configure a provider/model once or use the standard `DRIVE_MODELS_MEMORIES_PROVIDER`,
-`DRIVE_MODELS_MEMORIES_MODEL` and optional `DRIVE_MODELS_MEMORIES_BASE_URL` environment settings.
+Configure a provider/model once or use the standard `WCDRIVE_MODELS_MEMORIES_PROVIDER`,
+`WCDRIVE_MODELS_MEMORIES_MODEL` and optional `WCDRIVE_MODELS_MEMORIES_BASE_URL` environment settings.
 Shared defaults (`defaults.models.default`) apply when purpose-specific settings are absent.
 Anthropic and OpenAI-compatible endpoints are supported by the shared gateway. Keys come from
-`DRIVE_OPENAI_API_KEY`/`OPENAI_API_KEY` or `DRIVE_ANTHROPIC_API_KEY`/`ANTHROPIC_API_KEY`; never put
+`WCDRIVE_OPENAI_API_KEY`/`OPENAI_API_KEY` or `WCDRIVE_ANTHROPIC_API_KEY`/`ANTHROPIC_API_KEY`; never put
 keys in ordinary model configuration. This adapter does not import another CLI's private key files.
 
 Invoking extraction explicitly sends the chosen cached text to that configured endpoint.

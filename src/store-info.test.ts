@@ -9,8 +9,8 @@ import { testProgram as createProgram } from "./testing.js"
 const environment = () => {
   const directory = mkdtempSync(join(tmpdir(), "drive-test-store-info-"))
   return {
-    DRIVE_CONFIG_DIR: join(directory, "config"),
-    DRIVE_STATE_DIR: join(directory, "state"),
+    WCDRIVE_CONFIG_DIR: join(directory, "config"),
+    WCDRIVE_STATE_DIR: join(directory, "state"),
     WIRECAT_STATE_DIR: join(directory, "wirecat"),
     MESSAGING_STORE: join(directory, "wirecat.db"),
   }

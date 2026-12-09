@@ -13,7 +13,7 @@ const update = appUpdate({
   entry: import.meta.url,
   statePath: (env) => join(paths(env).state, "update-check.json"),
   enabled: () => false,
-  offVariables: ["DRIVE_NO_UPDATE_CHECK"],
+  offVariables: [`${DRIVE_APP.envPrefix}_NO_UPDATE_CHECK`],
 })
 
 export const installUpgradeCommand = (program: Command, { env, options }: CommandContext) => {

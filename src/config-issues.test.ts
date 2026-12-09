@@ -175,7 +175,7 @@ describe("config runs on a file with problems", () => {
 
   it("does not reach the defaults or the top of the file from a locked process", async () => {
     const { env } = setup({ colour: "work", profiles: { work: PROFILE } })
-    const locked = { ...env, DRIVE_PROFILE_LOCK: "work" }
+    const locked = { ...env, WCDRIVE_PROFILE_LOCK: "work" }
     await expect(run(locked, ["config", "unset", "--defaults", "max_text_chars"])).rejects.toMatchObject({
       code: "permission_error",
     })

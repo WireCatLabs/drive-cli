@@ -73,7 +73,7 @@ describe("MCP validation through the SDK", () => {
 
   it("keeps denied commands discoverable with availability on a read-only profile", async () => {
     const f = fixture()
-    const { client, close } = await mcpClient({ env: { ...f.env, DRIVE_READ_ONLY: "1" }, api: { call: vi.fn() } })
+    const { client, close } = await mcpClient({ env: { ...f.env, WCDRIVE_READ_ONLY: "1" }, api: { call: vi.fn() } })
     try {
       expect((await client.listTools()).tools.map((tool) => tool.name).sort()).toEqual([
         "drive_read",

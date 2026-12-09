@@ -146,7 +146,7 @@ describe("explicit profile store import", { timeout: 30_000 }, () => {
     await expect(run(f.env, ["store", "check", f.source])).rejects.toThrow("source content does not match")
     document.hash = "synthetic-content-hash"
     saveState(f.env, "default", state)
-    unlinkSync(join(f.env.DRIVE_STATE_DIR as string, "profiles/default/documents/SyntheticDoc_ABc.json"))
+    unlinkSync(join(f.env.WCDRIVE_STATE_DIR as string, "profiles/default/documents/SyntheticDoc_ABc.json"))
     await expect(checkStoreImport(f.env, "default", f.source, {})).rejects.toMatchObject({
       details: { reason: "state.snapshot-missing" },
     })

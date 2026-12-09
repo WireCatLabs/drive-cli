@@ -9,7 +9,7 @@ export const PACKAGE = "@wirecat/drive-cli"
 export const DRIVE_APP: AppIdentity = {
   command: "drive",
   appName: "drive-cli",
-  envPrefix: "DRIVE",
+  envPrefix: "WCDRIVE",
   description: "Google Drive",
   version: VERSION,
   messenger: false,

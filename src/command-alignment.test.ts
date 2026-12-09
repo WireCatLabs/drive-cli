@@ -34,7 +34,7 @@ describe("comment writes and operation IDs", () => {
       { fileId: "synthetic-file", commentId: "synthetic-comment", fields: "*" },
       action === "reply" ? { content: "Synthetic reply" } : { action },
     )
-    const journal = new SendJournal(join(t.env.DRIVE_STATE_DIR as string, "sends", "default.jsonl")).entries()
+    const journal = new SendJournal(join(t.env.WCDRIVE_STATE_DIR as string, "sends", "default.jsonl")).entries()
     expect(result.operation_id).toBeTypeOf("string")
     expect(journal.some((entry) => entry.operationId === result.operation_id)).toBe(true)
     expect(JSON.stringify(journal)).not.toContain("Synthetic reply")

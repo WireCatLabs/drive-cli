@@ -68,7 +68,7 @@ Agent:  (edits 3 lines under "## Risks" in plans/q4.md)
 - **Search that stays on your computer.** Google Docs are read across all their tabs, and a document keeps its identity
   through renames and moves. Keyword search and optional local embeddings come from WireCat's shared search.
 - **Safe to give to an agent.** Profile permissions decide what an agent may change. `session start --access read`
-  signs in with read only, and `DRIVE_READ_ONLY=1` refuses every change.
+  signs in with read only, and `WCDRIVE_READ_ONLY=1` refuses every change.
 - **Free and open source.** Apache 2.0, built on Google's official Node clients.
 
 How it compares with gog, Workspace MCP and rclone, and when another tool fits better:
@@ -108,7 +108,7 @@ Ask in plain words. The agent picks the commands.
 - **ChatGPT and Claude in the browser** reach it with `--http` ([remote MCP](https://github.com/WireCatLabs/drive-cli/blob/main/docs/remote.md)).
 
 `drive guide` lists scenarios, the commands for a common task in order, and `drive commands --json` is the full
-command tree. `DRIVE_READ_ONLY=1` refuses every change, as `--read-only` does.
+command tree. `WCDRIVE_READ_ONLY=1` refuses every change, as `--read-only` does.
 
 More: [recipes](https://github.com/WireCatLabs/drive-cli/blob/main/docs/recipes.md)
 
@@ -138,7 +138,7 @@ the profile keeps it.
 Credentials use the OS keyring. Where it fails, drive uses an owner-only private file without
 asking and says so once. `--credential-storage file` chooses the file outright, not recommended. Tokens never enter
 regular config, output or diagnostics. Your own Google app replaces the bundled one with `session start --client-file`
-or `--client-id`, `DRIVE_GOOGLE_CLIENT_ID` and `DRIVE_GOOGLE_CLIENT_SECRET`, or the `google_client_id` setting, in that
+or `--client-id`, `WCDRIVE_GOOGLE_CLIENT_ID` and `WCDRIVE_GOOGLE_CLIENT_SECRET`, or the `google_client_id` setting, in that
 order. The included Desktop client identity is public application metadata, separate from private user tokens. If you
 create your own Desktop client and leave it in Testing, Google usually ends its sign-ins after seven days.
 [Google OAuth guide](https://developers.google.com/identity/protocols/oauth2/native-app),
@@ -235,7 +235,7 @@ isolated sources and mocked provider requests. See the [testing guide](https://g
 ## Storage and coverage
 
 The shared path helper chooses platform-appropriate config, data and cache directories under
-drive-cli. Override with `DRIVE_CONFIG_DIR`, `DRIVE_STATE_DIR` and `DRIVE_CACHE_DIR`. Snapshots are
+drive-cli. Override with `WCDRIVE_CONFIG_DIR`, `WCDRIVE_STATE_DIR` and `WCDRIVE_CACHE_DIR`. Snapshots are
 `profiles/<profile>/documents/<file-id>.md` plus private JSON metadata and raw Docs responses.
 
 Documents use the same local WireCat database as `wcat`, Telegram and MAX. Imports become searchable

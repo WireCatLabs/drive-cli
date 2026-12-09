@@ -157,7 +157,8 @@ export const configuration = settingsFor(DRIVE_APP, {
   ],
   permissions,
 })
-export const paths = (env: NodeJS.ProcessEnv) => resolvePaths({ appName: "drive-cli", prefix: "DRIVE", env })
+export const paths = (env: NodeJS.ProcessEnv) =>
+  resolvePaths({ appName: "drive-cli", prefix: DRIVE_APP.envPrefix, env })
 export const configPath = (env: NodeJS.ProcessEnv) => join(paths(env).config, "config.json")
 const TOOL = "drive"
 
@@ -313,12 +314,12 @@ export interface AppChoice {
 }
 /** The Google app a sign-in uses (WC-SECR-25): a flag, the environment, `google_client_id`, then WireCat's. */
 export const googleAppOf = (env: NodeJS.ProcessEnv, { file, clientId, profile }: AppChoice = {}) => {
-  const own = file || clientId || env.DRIVE_GOOGLE_CLIENT_ID
+  const own = file || clientId || env.WCDRIVE_GOOGLE_CLIENT_ID
   const config = own ? undefined : readConfig(env)
   const configClientId =
     (profile === undefined ? undefined : config?.profiles[profileName(profile)]?.google_client_id) ??
     config?.defaults?.google_client_id
-  return googleApp({ env, prefix: "DRIVE", clientFile: file, clientId, configClientId })
+  return googleApp({ env, prefix: DRIVE_APP.envPrefix, clientFile: file, clientId, configClientId })
 }
 export const application = (env: NodeJS.ProcessEnv, choice: AppChoice = {}): OAuthApplication =>
   googleAppOf(env, choice).client
@@ -343,11 +344,11 @@ export const checkAddProfiles = (value: unknown): number => {
     throw new CliError("validation_error", `max_add_profiles is a whole number from 1 to ${MOST_ADD_PROFILES}`)
   return value
 }
-/** A process pinned by DRIVE_PROFILE_LOCK names no profile but its own, so no other profile's name leaks. */
+/** A process pinned by WCDRIVE_PROFILE_LOCK names no profile but its own, so no other profile's name leaks. */
 export const profileLocked = (lock: string, named: string) =>
   new CliError(
     "permission_error",
-    `this process is locked to profile ${lock} (DRIVE_PROFILE_LOCK) — ${named} is refused`,
+    `this process is locked to profile ${lock} (WCDRIVE_PROFILE_LOCK) — ${named} is refused`,
     {
       reason: "profile.locked",
     },
@@ -357,7 +358,7 @@ export const profileRequired = (choices: readonly string[], how = "drive <profil
   new CliError(
     "validation_error",
     choices.length
-      ? `name a profile: ${how} — profiles here: ${choices.join(", ")} (or set DRIVE_PROFILE)`
+      ? `name a profile: ${how} — profiles here: ${choices.join(", ")} (or set WCDRIVE_PROFILE)`
       : "no profiles here yet; create one with drive personal session start (any name in place of personal)",
     { reason: "profile.required", profiles: [...choices] },
   )

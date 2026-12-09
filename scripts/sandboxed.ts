@@ -11,7 +11,7 @@ if (!command) {
   process.exit(2)
 }
 const home = mkdtempSync(join(tmpdir(), "drive-sandbox-"))
-const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(XDG_|DRIVE_)/.test(name)))
+const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(XDG_|WCDRIVE_)/.test(name)))
 const run = spawnSync(command, args, {
   stdio: "inherit",
   shell: process.platform === "win32",
@@ -27,10 +27,10 @@ const run = spawnSync(command, args, {
     XDG_CACHE_HOME: join(home, ".cache"),
     MESSAGING_STORE: join(home, "store.db"),
     WIRECAT_STATE_DIR: join(home, "wirecat"),
-    DRIVE_CONFIG_DIR: join(home, "drive", "config"),
-    DRIVE_STATE_DIR: join(home, "drive", "state"),
-    DRIVE_CACHE_DIR: join(home, "drive", "cache"),
-    DRIVE_NO_UPDATE_CHECK: "1",
+    WCDRIVE_CONFIG_DIR: join(home, "drive", "config"),
+    WCDRIVE_STATE_DIR: join(home, "drive", "state"),
+    WCDRIVE_CACHE_DIR: join(home, "drive", "cache"),
+    WCDRIVE_NO_UPDATE_CHECK: "1",
     // A throwaway HOME does not hide the keyring: D-Bus still reaches it.
     DBUS_SESSION_BUS_ADDRESS: "disabled:",
   },

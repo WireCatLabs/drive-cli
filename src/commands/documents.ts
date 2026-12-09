@@ -56,8 +56,8 @@ export const addProfilesOf = (env: NodeJS.ProcessEnv, command: Command, word: st
   profilesToAdd(env, {
     option: command.opts<{ profiles?: string }>().profiles,
     word,
-    chosen: env.DRIVE_PROFILE || undefined,
-    lock: env.DRIVE_PROFILE_LOCK || undefined,
+    chosen: env.WCDRIVE_PROFILE || undefined,
+    lock: env.WCDRIVE_PROFILE_LOCK || undefined,
   })
 
 export const installDocumentCommands = (program: Command, context: CommandContext) => {

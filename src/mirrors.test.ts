@@ -426,11 +426,11 @@ describe("mirrors watch", () => {
     }
   })
 
-  it("is refused under DRIVE_READ_ONLY and is not an MCP tool", async () => {
+  it("is refused under WCDRIVE_READ_ONLY and is not an MCP tool", async () => {
     const t = setup()
     t.write("budget.csv", "a\n1\n")
     await t.run("mirrors", "add", t.local, "--parent", "root-folder")
-    const { error } = await watching(t, [], () => {}, { ...t.env, DRIVE_READ_ONLY: "1" })
+    const { error } = await watching(t, [], () => {}, { ...t.env, WCDRIVE_READ_ONLY: "1" })
     expect(error).toMatchObject({ code: "permission_error" })
     const { client, close } = await mcpClient({ env: t.env, api: { call: t.google.call } })
     try {

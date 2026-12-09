@@ -166,12 +166,12 @@ const installDrive = (program: Command) => {
     return word === undefined ? undefined : profileName(word)
   }
   /**
-   * The profile is the first word, or DRIVE_PROFILE; nothing picks one. DRIVE_PROFILE_LOCK pins the process: a
+   * The profile is the first word, or WCDRIVE_PROFILE; nothing picks one. WCDRIVE_PROFILE_LOCK pins the process: a
    * word or variable naming another profile is refused, so an agent cannot reach a profile with fewer guards.
    */
   const selected = (): string => {
-    const lock = env.DRIVE_PROFILE_LOCK || undefined
-    const named = profileWord() ?? (env.DRIVE_PROFILE || undefined)
+    const lock = env.WCDRIVE_PROFILE_LOCK || undefined
+    const named = profileWord() ?? (env.WCDRIVE_PROFILE || undefined)
     if (lock !== undefined) {
       profileName(lock)
       if (named !== undefined && profileName(named) !== lock) throw profileLocked(lock, `profile ${named}`)
@@ -301,7 +301,7 @@ const installDrive = (program: Command) => {
   }
   const runs = commandRuns({
     app: DRIVE_APP,
-    profile: () => profileWord() ?? (env.DRIVE_PROFILE_LOCK || env.DRIVE_PROFILE || undefined),
+    profile: () => profileWord() ?? (env.WCDRIVE_PROFILE_LOCK || env.WCDRIVE_PROFILE || undefined),
     settings: () => {
       const defaults = readConfig(env).defaults
       return {
@@ -587,7 +587,7 @@ const installDrive = (program: Command) => {
       previewWrite()
     }
     if (ANY_PROFILE_COMMANDS.has(words)) {
-      if (profileWord() ?? env.DRIVE_PROFILE ?? env.DRIVE_PROFILE_LOCK) selected()
+      if (profileWord() ?? env.WCDRIVE_PROFILE ?? env.WCDRIVE_PROFILE_LOCK) selected()
       return
     }
     // The write switches belong to the computer, not a profile; changeWrites decides who may turn them on.
@@ -601,7 +601,7 @@ const installDrive = (program: Command) => {
     if (words === "mcp serve" && program.opts().readOnly) {
       // The server's tools are runs of their own, which read the lock from the environment and not this flag.
       const served = environment().env ?? process.env
-      served.DRIVE_READ_ONLY = "1"
+      served.WCDRIVE_READ_ONLY = "1"
     }
     if (words === "mcp revoke" && program.opts().readOnly)
       throw readOnlyRefusal("--read-only", "forget the browser logins")
@@ -616,7 +616,7 @@ const installDrive = (program: Command) => {
     }
     // The shared `mcp` names its profiles or refuses; each tool call runs this hook for its own profile.
     if (PROFILE_SET_COMMANDS.has(words) || path[0] === "mcp") {
-      const named = profileWord() ?? env.DRIVE_PROFILE ?? env.DRIVE_PROFILE_LOCK
+      const named = profileWord() ?? env.WCDRIVE_PROFILE ?? env.WCDRIVE_PROFILE_LOCK
       if (words === "mcp serve" && named && action.opts().profiles === undefined)
         await checkPolicy(env, selected(), "mcp", false, policyFlags(), askOnce)
       return

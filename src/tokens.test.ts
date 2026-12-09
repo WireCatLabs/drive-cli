@@ -128,14 +128,14 @@ describe("shared credential persistence", () => {
     expect(application(fixture().env).clientId === "fixture-replacement").toBe(false)
   })
   it("keeps custom environment clients separate from WireCat's client secret", () => {
-    expect(application({ DRIVE_GOOGLE_CLIENT_ID: "fixture-custom" })).toEqual({
+    expect(application({ WCDRIVE_GOOGLE_CLIENT_ID: "fixture-custom" })).toEqual({
       clientId: "fixture-custom",
       source: "env",
     })
     expect(
-      application({ DRIVE_GOOGLE_CLIENT_ID: "fixture-custom", DRIVE_GOOGLE_CLIENT_SECRET: "fixture-secret" }),
+      application({ WCDRIVE_GOOGLE_CLIENT_ID: "fixture-custom", WCDRIVE_GOOGLE_CLIENT_SECRET: "fixture-secret" }),
     ).toEqual({ clientId: "fixture-custom", clientSecret: "fixture-secret", source: "env" })
-    expect(() => application({ DRIVE_GOOGLE_CLIENT_SECRET: "fixture-secret" })).toThrow(
+    expect(() => application({ WCDRIVE_GOOGLE_CLIENT_SECRET: "fixture-secret" })).toThrow(
       expect.objectContaining({ details: { reason: "sign-in.secret-without-id" } }),
     )
   })
@@ -147,7 +147,7 @@ describe("shared credential persistence", () => {
       JSON.stringify({ installed: { client_id: "fixture-file", client_secret: "fixture-file-secret" } }),
     )
     chmodSync(file, 0o600)
-    expect(application({ DRIVE_GOOGLE_CLIENT_ID: "fixture-env" }, { file })).toEqual({
+    expect(application({ WCDRIVE_GOOGLE_CLIENT_ID: "fixture-env" }, { file })).toEqual({
       clientId: "fixture-file",
       clientSecret: "fixture-file-secret",
       source: "flag",

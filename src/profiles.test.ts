@@ -55,7 +55,7 @@ describe("explicit account selection", () => {
     writeConfig(f.env, config)
     for (const [args, env] of [
       [["Personal.Account_2", "folders", "list"], f.env],
-      [["folders", "list"], { ...f.env, DRIVE_PROFILE: "Personal.Account_2" }],
+      [["folders", "list"], { ...f.env, WCDRIVE_PROFILE: "Personal.Account_2" }],
     ] as const) {
       const streams = captureStreams()
       await createProgram({ env, streams }).parseAsync([...args], { from: "user" })
@@ -72,12 +72,12 @@ describe("explicit account selection", () => {
       createProgram({ env: f.env, streams: captureStreams() }).parseAsync(["../escape", "status"], { from: "user" }),
     ).rejects.toThrow("profile name")
   })
-  it("pins the process to DRIVE_PROFILE_LOCK and refuses any other profile", async () => {
+  it("pins the process to WCDRIVE_PROFILE_LOCK and refuses any other profile", async () => {
     const f = fixture()
     const config = readConfig(f.env)
     config.profiles.agent = { principal: "synthetic-principal", roots: ["agent-root"], storage: "keyring" }
     writeConfig(f.env, config)
-    const env = { ...f.env, DRIVE_PROFILE_LOCK: "agent" }
+    const env = { ...f.env, WCDRIVE_PROFILE_LOCK: "agent" }
     const run = (args: string[], extra: NodeJS.ProcessEnv = {}) => {
       const streams = captureStreams()
       return createProgram({ env: { ...env, ...extra }, streams })
@@ -88,7 +88,7 @@ describe("explicit account selection", () => {
       code: "permission_error",
       details: { reason: "profile.locked" },
     })
-    await expect(run(["folders", "list"], { DRIVE_PROFILE: "default" })).rejects.toMatchObject({
+    await expect(run(["folders", "list"], { WCDRIVE_PROFILE: "default" })).rejects.toMatchObject({
       code: "permission_error",
     })
     expect((await run(["folders", "list"])).items).toEqual([{ id: "agent-root" }])
@@ -110,10 +110,10 @@ describe("explicit account selection", () => {
       expect(streams.stdout.join("")).toContain("default")
     }
   })
-  it("refuses a setting change under DRIVE_READ_ONLY", async () => {
+  it("refuses a setting change under WCDRIVE_READ_ONLY", async () => {
     const f = fixture()
     await expect(
-      createProgram({ env: { ...f.env, DRIVE_READ_ONLY: "1" }, streams: captureStreams() }).parseAsync(
+      createProgram({ env: { ...f.env, WCDRIVE_READ_ONLY: "1" }, streams: captureStreams() }).parseAsync(
         ["default", "config", "set", "max_text_chars", "100"],
         { from: "user" },
       ),
@@ -122,7 +122,7 @@ describe("explicit account selection", () => {
   })
   it("keeps discovery and help available without reading invalid account configuration", async () => {
     const f = fixture()
-    writeFileSync(join(f.env.DRIVE_CONFIG_DIR as string, "config.json"), "invalid JSON")
+    writeFileSync(join(f.env.WCDRIVE_CONFIG_DIR as string, "config.json"), "invalid JSON")
     for (const args of [
       ["commands", "--json"],
       ["api", "show", "drive.files.get"],
@@ -195,7 +195,7 @@ describe("choosing the Google app (WC-SECR-25)", () => {
     return { clientId, stderr: streams.stderr.join("") }
   }
 
-  it("takes --client-id, then DRIVE_GOOGLE_CLIENT_ID, then the profile's google_client_id, then the defaults'", async () => {
+  it("takes --client-id, then WCDRIVE_GOOGLE_CLIENT_ID, then the profile's google_client_id, then the defaults'", async () => {
     const f = fixture()
     const config = readConfig(f.env)
     config.profiles.work = {
@@ -206,10 +206,10 @@ describe("choosing the Google app (WC-SECR-25)", () => {
     }
     config.defaults = { ...config.defaults, google_client_id: "defaults.apps" }
     writeConfig(f.env, config)
-    const env = { ...f.env, DRIVE_GOOGLE_CLIENT_SECRET: "fixture-secret" }
+    const env = { ...f.env, WCDRIVE_GOOGLE_CLIENT_SECRET: "fixture-secret" }
 
     expect((await signInClient(env, ["--client-id", "flag.apps"])).clientId).toBe("flag.apps")
-    expect((await signInClient({ ...env, DRIVE_GOOGLE_CLIENT_ID: "env.apps" }, [])).clientId).toBe("env.apps")
+    expect((await signInClient({ ...env, WCDRIVE_GOOGLE_CLIENT_ID: "env.apps" }, [])).clientId).toBe("env.apps")
     expect((await signInClient(env, [])).clientId).toBe("profile.apps")
     const kept = readConfig(f.env)
     expect(kept.profiles.work?.google_client_id).toBe("profile.apps")
@@ -220,8 +220,8 @@ describe("choosing the Google app (WC-SECR-25)", () => {
 
   it("warns before the browser when the owner's app has no secret, and doctor reports the config source", async () => {
     const f = fixture()
-    expect((await signInClient(f.env, ["--client-id", "flag.apps"])).stderr).toContain("DRIVE_GOOGLE_CLIENT_SECRET")
-    expect((await signInClient(f.env, [])).stderr).not.toContain("DRIVE_GOOGLE_CLIENT_SECRET")
+    expect((await signInClient(f.env, ["--client-id", "flag.apps"])).stderr).toContain("WCDRIVE_GOOGLE_CLIENT_SECRET")
+    expect((await signInClient(f.env, [])).stderr).not.toContain("WCDRIVE_GOOGLE_CLIENT_SECRET")
 
     const set = captureStreams()
     await createProgram({ env: f.env, streams: set }).parseAsync(

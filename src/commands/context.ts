@@ -47,7 +47,7 @@ export interface CommandContext {
   /** The store for the selected profile; `null` opens it for no profile. */
   withIndex<T>(fn: (index: DocumentIndex) => Promise<T>, profile?: string | null): Promise<T>
   policyFlags(): PolicyFlags & { offline?: boolean }
-  /** The profile typed as the first word, if any; `selected()` also reads DRIVE_PROFILE and the lock. */
+  /** The profile typed as the first word, if any; `selected()` also reads WCDRIVE_PROFILE and the lock. */
   profileWord(): string | undefined
   /** Ctrl-C or --timeout ends this command normally: a stream that stops is a complete answer. Its signal says when. */
   endsOnStop(): AbortSignal | undefined
