@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.84.0 — 09.12.2026
+
+### Changed — may break callers
+
+- **Rename `DRIVE_*` to `WCDRIVE_*`.** From this release drive reads only the `WCDRIVE_` names (`WCDRIVE_PROFILE`,
+  `WCDRIVE_PROFILE_LOCK`, `WCDRIVE_READ_ONLY`, `WCDRIVE_CONFIG_DIR`, `WCDRIVE_STATE_DIR`, `WCDRIVE_CACHE_DIR`,
+  `WCDRIVE_TIMEOUT`, `WCDRIVE_GOOGLE_CLIENT_ID`, `WCDRIVE_GOOGLE_CLIENT_SECRET`, `WCDRIVE_MODELS_MEMORIES_PROVIDER`,
+  `WCDRIVE_OPENAI_API_KEY`, `WCDRIVE_ANTHROPIC_API_KEY`, `WCDRIVE_NO_UPDATE_CHECK`, …); the old `DRIVE_*` names do
+  nothing. Rename them in your shell profile, scripts, cron jobs and systemd units. Schedules saved before keep
+  running. Restart a running `mcp serve`. From cli-core 3.19.0 and cli-base 3.4.0.
+
+### Fixed
+
+- **An agent learns that an export over MCP takes a file name.** `files export` and `documents export` over MCP write
+  `output` into the profile's export folder, and their tool now says so instead of describing a path.
+- **An MCP call answers as the same command in a terminal** (cli-core 3.19.0): the same refusals with the owner's fix
+  line, MCP field names in errors, and option defaults in the tool schemas.
+
 ## 0.83.0 — 08.12.2026
 
 ### Changed — may break callers
