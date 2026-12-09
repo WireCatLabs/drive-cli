@@ -202,6 +202,50 @@ describe("shared document knowledge", () => {
       await f.index.close()
     }
   })
+  it("links a shared drive's file, which has no owner, to its last editor, also after a manual link", async () => {
+    const f = await setup()
+    const store = await openStore({ path: f.env.MESSAGING_STORE, env: f.env, command: "drive" })
+    try {
+      const shared = {
+        ...file("doc-shared"),
+        driveId: "shared-drive",
+        owners: [],
+        lastModifiedBy: { id: "shared-editor", name: "Shared Editor" },
+      }
+      const ref = await f.index.save(f.principal, content(shared), "hash-shared")
+      const editor = await store.people.personOf({ provider: "google-drive", id: "shared-editor" })
+      expect(editor).toBeDefined()
+      const [link] = await store.notes.links({ from: ref, role: "last-editor" })
+      expect(link).toMatchObject({
+        to: `person:${editor?.uid}`,
+        provenance: "google-drive:files.get",
+        confirmed: false,
+      })
+      expect(link?.evidence).toMatch(/^Google Drive lists this person as the document's last editor/)
+      const relations = await store.knowledge.listRelations({ about: ref, includeEnded: true })
+      expect(relations.items.map(({ standing }) => standing)).toEqual(["reported"])
+      const byPerson = async (uid: string | undefined) =>
+        (
+          await f.k.documents(f.principal, listQuery(`person:${uid}`, IMPORTED_DOCUMENT_QUERY, "documents list"), {
+            limit: 10,
+            offset: 0,
+          })
+        ).items.map((note) => note.ref)
+      expect(await byPerson(editor?.uid)).toEqual([ref])
+
+      const key = { provider: "synthetic-messenger", account: "synthetic-account" }
+      await store.accounts.saveAccount(key, { name: "Synthetic" })
+      await store.people.savePeople(key, [{ id: "known-colleague", name: "Known Colleague" }])
+      const colleague = await store.people.personOf({ provider: key.provider, id: "known-colleague" })
+      await f.k.linkPerson(f.principal, ref, "shared-editor", `person:${colleague?.uid}`)
+      const relinked = await store.notes.links({ from: ref, role: "last-editor" })
+      expect(relinked.map((one) => one.to)).toEqual([`person:${colleague?.uid}`])
+      expect(await byPerson(colleague?.uid)).toEqual([ref])
+    } finally {
+      await store.close()
+      await f.index.close()
+    }
+  })
   it("makes an owner the same person as the mail contact of their exact address", async () => {
     const f = await setup()
     const store = await openStore({ path: f.env.MESSAGING_STORE, env: f.env, command: "drive" })
