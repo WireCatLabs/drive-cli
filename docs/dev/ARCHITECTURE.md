@@ -54,7 +54,10 @@ management uses a separate SDK adapter. Tokens stay in the shared secure credent
 Source metadata supplies owners and the last editor. Stable Google permission IDs, with an email
 fallback, create identities in the shared store; name similarity never merges identities. Observed
 owners become file links with Google provenance, filed as the Drive account's report (`reported`),
-never as the owner's memory or a proposal; the last editor stays in the document's metadata only.
+never as the owner's memory or a proposal; the last editor of a file with an owner stays in the document's metadata
+only (owner's ruling, #352). A file on a shared drive has no owner, and an owner with neither an id nor an email
+cannot be linked; such a file's last editor gets the same reported link, with the role `last-editor`, otherwise the
+file would have no person at all (`saveContributors` in `src/knowledge.ts`).
 Explicit owner links survive resync. A manual identity link uses the shared decision API to connect an observed Google editor to another known person.
 
 Notes are internal shared notes whose primary subject is the source document. Memories carry a

@@ -91,17 +91,20 @@ export const documentKnowledge = (
               source?: string
               fileId?: string
               owners?: GoogleUser[]
+              lastModifiedBy?: GoogleUser | null
               sourceVersion?: string
               modifiedAt?: string
             }
             if (data?.source !== "google-drive" || !data.fileId) continue
-            if (!(data.owners ?? []).some((user) => googleUserId(user) === googleId)) continue
+            const named = [...(data.owners ?? []), ...(data.lastModifiedBy ? [data.lastModifiedBy] : [])]
+            if (!named.some((user) => googleUserId(user) === googleId)) continue
             await saveContributors(
               store,
               principal,
               {
                 id: data.fileId,
                 owners: data.owners,
+                ...(data.lastModifiedBy ? { lastModifiedBy: data.lastModifiedBy } : {}),
                 version: data.sourceVersion,
                 modifiedAt: data.modifiedAt,
               },
@@ -120,28 +123,40 @@ export const documentKnowledge = (
   return port
 }
 
+const ROLE_WORDS = { owner: "owner", "last-editor": "last editor" } as const
+
 /** Shown as the link's reason, so words, never the raw Drive record. */
-const ownerEvidence = (metadata: Pick<FileMetadata, "version" | "modifiedAt">) =>
+const evidenceOf = (role: keyof typeof ROLE_WORDS, metadata: Pick<FileMetadata, "version" | "modifiedAt">) =>
   [
-    "Google Drive lists this person as the document's owner",
+    `Google Drive lists this person as the document's ${ROLE_WORDS[role]}`,
     metadata.version && `version ${metadata.version}`,
     metadata.modifiedAt && `changed ${metadata.modifiedAt.slice(0, 10)}`,
   ]
     .filter(Boolean)
     .join(", ")
 
+const identifiedAs = (users: readonly GoogleUser[], role: keyof typeof ROLE_WORDS) =>
+  users.flatMap((user) => {
+    const id = googleUserId(user)
+    return id ? [{ id, user, role }] : []
+  })
+
+/**
+ * The owner's ruling (#352): the last editor of a file with an owner is not worth a link. A file on a shared drive has
+ * no owner, and an owner with neither an id nor an email is no one to link, so for a file with no owner it can link,
+ * the last editor is the one person Drive names, and only there it is linked.
+ */
 export const saveContributors = async (
   store: MessageStore,
   principal: string,
-  metadata: Pick<FileMetadata, "id" | "owners" | "version" | "modifiedAt">,
+  metadata: Pick<FileMetadata, "id" | "owners" | "lastModifiedBy" | "version" | "modifiedAt">,
   documentId: string,
   register = true,
 ) => {
   const key = { provider: "google-drive", account: principal }
-  const identified = (metadata.owners ?? []).flatMap((user) => {
-    const id = googleUserId(user)
-    return id ? [{ id, user }] : []
-  })
+  const owners = identifiedAs(metadata.owners ?? [], "owner")
+  const identified =
+    owners.length > 0 || !metadata.lastModifiedBy ? owners : identifiedAs([metadata.lastModifiedBy], "last-editor")
   if (register && identified.length) {
     await store.accounts.saveAccount(key, { name: "Google Drive" })
     await store.people.savePeople(
@@ -150,14 +165,14 @@ export const saveContributors = async (
     )
   }
   const links: Omit<LinkInput, "from" | "origin">[] = []
-  for (const { id } of identified) {
+  for (const { id, role } of identified) {
     const person = await store.people.personOf({ provider: "google-drive", id })
     if (person)
       links.push({
         kind: "related-to",
         to: `person:${person.uid}`,
-        role: "owner",
-        evidence: ownerEvidence(metadata),
+        role,
+        evidence: evidenceOf(role, metadata),
         provenance: "google-drive:files.get",
         // Google's word, not the owner's: the store files it as the account's report, never in his memory or review.
         confirmed: false,
