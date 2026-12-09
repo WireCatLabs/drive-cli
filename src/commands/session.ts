@@ -4,12 +4,8 @@ import {
   driveSessionCodec,
   environmentOf,
   googleProvider,
-  itemOf,
   oauthAccount,
   oauthSessionCommand,
-  outputFor,
-  refuseOffline,
-  renderAnswer,
   writesState,
 } from "@wirecat/cli-core"
 import { type Command, Option } from "commander"
@@ -85,7 +81,7 @@ export const sessionCommand = (context: CommandContext): Command => {
     // A client without a secret must not inherit the secret of the app this profile signed in with before.
     return { id: principal, account: { account: principal }, extra: { principal, clientSecret: undefined } }
   }
-  const session = oauthSessionCommand({
+  return oauthSessionCommand({
     app: DRIVE_APP,
     resolveSettings: configuration.resolveSettings,
     providerId: PROVIDER,
@@ -141,51 +137,18 @@ export const sessionCommand = (context: CommandContext): Command => {
       config.profiles[profile] = { ...previous, principal: id, roots: previous?.roots ?? [], storage }
       writeConfig(env, config)
     },
+    statusFields: (command, scopes) => {
+      const { env, settings, streams } = baseContext(command, configuration.resolveSettings)
+      const provider = accessOf(scopes)
+      // Said here, before --check asks Google, so the line shows even when that check fails.
+      if (provider === "read")
+        streams.diagnostic(
+          `sign-in is read-only; for write: drive ${settings.profile} session start — the owner runs it (a terminal, ` +
+            "or WireCat Desktop); an agent shows this line and does not run it\n",
+        )
+      return { access: { provider, wirecat: writesState(DRIVE_APP, env).on ? "on" : "off" } }
+    },
     profiles: (env) =>
       Object.keys(readConfig(env, permissionNames(context.policyFlags().permissionKeys ?? new Set())).profiles).sort(),
   })
-  // cli-core's status has no place for what the scopes allow; this is its action with `access` added.
-  session.commands
-    .find((command) => command.name() === "status")
-    ?.action(async function (this: Command, args: { check?: boolean }) {
-      const base = baseContext(this, configuration.resolveSettings)
-      const { profile } = base.settings
-      const environment = environmentOf<DriveEnvironment & { fetch?: typeof fetch }>(this)
-      const { sessionKeeper, sessionStorage } = await import("../tokens.js")
-      const answer = (item: Record<string, unknown>) => renderAnswer(this, outputFor(this), itemOf(item))
-      const saved = sessionStorage(base.env, profile, base.keyring).read()
-      if (!saved) return answer({ profile, state: "missing", verified: false })
-      const { scopes, expiresAt, refreshExpiresAt } = saved.tokens
-      const provider = accessOf(scopes)
-      const state = {
-        profile,
-        state: "saved",
-        scopes,
-        access: { provider, wirecat: writesState(DRIVE_APP, base.env).on ? "on" : "off" },
-        expires_at: expiresAt ? new Date(expiresAt).toISOString() : null,
-        ...(refreshExpiresAt ? { refresh_expires_at: new Date(refreshExpiresAt).toISOString() } : {}),
-      }
-      if (provider === "read")
-        base.streams.diagnostic(
-          `sign-in is read-only; for write: drive ${profile} session start — the owner runs it (a terminal, or ` +
-            "WireCat Desktop); an agent shows this line and does not run it\n",
-        )
-      if (!args.check) return answer({ ...state, verified: false })
-      refuseOffline(this, "Google")
-      const keeper = sessionKeeper({
-        env: base.env,
-        name: profile,
-        client: saved.client ?? application(base.env, { profile }),
-        ...(base.keyring ? { keyring: base.keyring } : {}),
-        ...(environment.signal ? { signal: environment.signal } : {}),
-        ...(environment.fetch ? { fetch: environment.fetch } : {}),
-      })
-      const { account } = await base.run(async () => {
-        const tokens = await keeper.tokens()
-        if (!tokens.accessToken) throw new CliError("authentication_error", "Google returned no access token")
-        return verify(this, tokens.accessToken)
-      })
-      answer({ ...account, ...state, verified: true })
-    })
-  return session
 }
