@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**290 ✅ · 974 ⛔ · 0 ❌** — 223 commands, 1041 options.
+**291 ✅ · 974 ⛔ · 0 ❌** — 223 commands, 1042 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -1262,6 +1262,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | *global* | `--timeout` | ✅ |  |
 | *global* | `--offline` | ✅ |  |
 | *global* | `--no-input` | ⛔ | cli-core's global option, read by its program; its program tests drive it |
+| *global* | `--credential-storage` | ✅ |  |
 | *global* | `--max-input-bytes` | ⛔ | cli-core's global option, read by its program; its program tests drive it |
 | *global* | `--max-output-bytes` | ✅ |  |
 | *global* | `--brief` | ⛔ | cli-core's global option, read by its program; its program tests drive it |
