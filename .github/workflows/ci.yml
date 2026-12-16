@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   ci:
-    uses: WireCatLabs/cli-base/.github/workflows/node-ci.yml@92f177f38b68ad8fa5eda46f72815648e211c795 # v0.98.0
+    uses: WireCatLabs/cli-base/.github/workflows/node-ci.yml@4a3af25cf30445d5c4fccd10403ce5622afe36bf # v3.8.1
     with:
       pack: ${{ inputs.pack || false }}
       bun: true
