@@ -249,6 +249,31 @@ describe("standalone command workflow", () => {
     await cli("folders", "remove", "project")
     expect((await cli("folders", "list", "--json")).items).toEqual([{ id: "archive", name: "Renamed archive" }])
   })
+  it("keeps both folders when two are added at the same moment", async () => {
+    const f = fixture([])
+    let answer = () => {}
+    const slow = new Promise<void>((done) => {
+      answer = done
+    })
+    f.source.metadata = vi.fn(async (id) => {
+      if (id === "slow") await slow
+      return { ...file(id, [], FOLDER), name: id }
+    })
+    const cli = async (...args: string[]) => {
+      const streams = captureStreams()
+      await createProgram({ env: f.env, streams, source: async () => f.source }).parseAsync(["default", ...args], {
+        from: "user",
+      })
+      return commandResult(streams.stdout.join(""))
+    }
+    const first = cli("folders", "add", "slow")
+    await vi.waitFor(() => expect(f.source.metadata).toHaveBeenCalledWith("slow"))
+    await cli("folders", "add", "quick")
+    answer()
+    await first
+    const { items } = await cli("folders", "list", "--json")
+    expect(items.map(({ id }: { id: string }) => id).sort()).toEqual(["quick", "slow"])
+  })
   it("exposes shared registry metadata without remote access", async () => {
     const f = fixture()
     const streams = captureStreams()
