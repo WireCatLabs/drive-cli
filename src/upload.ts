@@ -2,7 +2,9 @@ import { createHash } from "node:crypto"
 import { createReadStream, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { open } from "node:fs/promises"
 import { basename, join, resolve } from "node:path"
-import { CliError } from "@wirecat/cli-base"
+import { CliError, wallClock } from "@wirecat/cli-base"
+import { parseRetryAfter } from "@wirecat/cli-base/http"
+import { googleError } from "./errors.js"
 
 /** Google's resumable upload: https://developers.google.com/workspace/drive/api/guides/manage-uploads */
 const START = "https://www.googleapis.com/upload/drive/v3/files"
@@ -69,6 +71,10 @@ const nextByte = (response: UploadResponse): number => {
   return range ? Number(range[1]) + 1 : 0
 }
 
+/** Google keeps a session for a week, then answers 404 or 410. */
+const SESSION_MS = 7 * 24 * 60 * 60 * 1000
+const MAX_WAIT_MS = 120_000
+const expired = (response: UploadResponse | undefined) => response?.status === 404 || response?.status === 410
 const done = (status: number) => status === 200 || status === 201
 
 export const uploadFile = async (input: UploadInput): Promise<UploadedFile> => {
@@ -132,78 +138,80 @@ export const uploadFile = async (input: UploadInput): Promise<UploadedFile> => {
     saveCheckpoint(location)
     return location
   }
-  /** An empty PUT asks how much of the file Google already holds. */
-  const status = (session: string) =>
-    input.request({ url: session, method: "PUT", headers: { "Content-Range": `bytes */${size}` } })
+  let failures = 0
+  /** Waits before the next try after no answer, a 5xx or a rate limit; anything else, or one failure too many, ends the run. */
+  const pause = async (response: UploadResponse | undefined) => {
+    const refusal = response && response.status < 500 ? googleError({ status: response.status, response }) : undefined
+    if (refusal?.code === "authentication_error") throw refusal
+    if (refusal && refusal.code !== "rate_limited")
+      throw new CliError("provider_error", `Google refused part of the upload (HTTP ${response?.status})`, {
+        reason: "upload.refused",
+      })
+    const asked = parseRetryAfter(response?.header("retry-after"), wallClock) ?? 0
+    failures++
+    if (failures > (input.retries ?? 5) || asked > MAX_WAIT_MS)
+      throw new CliError(
+        refusal ? "rate_limited" : "provider_error",
+        "the upload kept failing; run it again to continue where it stopped",
+        { reason: "upload.interrupted", retryable: true, ...(asked ? { retry_after_ms: asked } : {}) },
+      )
+    await sleep(Math.max(Math.min(1000 * 2 ** failures, 30000), asked))
+  }
+  /**
+   * An empty PUT asks how much of the file Google already holds. No answer to it says nothing about the session:
+   * starting over then would send the file twice, and create it twice when only the last answer was lost.
+   */
+  const status = async (url: string): Promise<UploadResponse> => {
+    for (;;) {
+      const answer = await input
+        .request({ url, method: "PUT", headers: { "Content-Range": `bytes */${size}` } })
+        .catch(() => undefined)
+      if (answer && (done(answer.status) || answer.status === 308 || expired(answer))) return answer
+      await pause(answer)
+    }
+  }
 
   let session = ""
   let offset = 0
   let resumed = false
   let finished: UploadResponse | undefined
   const saved = readCheckpoint()
-  if (saved) {
-    const answer = await status(saved.session_uri).catch(() => undefined)
-    if (answer && done(answer.status)) finished = answer
-    if (answer?.status === 308) {
-      session = saved.session_uri
-      offset = nextByte(answer)
-      resumed = true
-    } else if (!finished) {
-      clearCheckpoint()
-      session = await start()
-    }
-  } else session = await start()
+  const answer =
+    saved && Date.now() - Date.parse(saved.saved_at) < SESSION_MS ? await status(saved.session_uri) : undefined
+  if (saved && answer && !expired(answer)) {
+    session = saved.session_uri
+    resumed = true
+    if (done(answer.status)) finished = answer
+    else offset = nextByte(answer)
+  } else {
+    clearCheckpoint()
+    session = await start()
+  }
 
   const handle = await open(path, "r")
   try {
-    let failures = 0
     while (!finished) {
       const end = Math.min(offset + chunk, size)
       const body = Buffer.alloc(end - offset)
       if (body.length) await handle.read(body, 0, body.length, offset)
       const range = size === 0 ? `bytes */0` : `bytes ${offset}-${end - 1}/${size}`
-      let response: UploadResponse | undefined
-      try {
-        response = await input.request({
-          url: session,
-          method: "PUT",
-          headers: { "Content-Length": String(body.length), "Content-Range": range },
-          body,
-        })
-      } catch {
-        response = undefined
+      const headers = { "Content-Length": String(body.length), "Content-Range": range }
+      let response = await input.request({ url: session, method: "PUT", headers, body }).catch(() => undefined)
+      if (response?.status === 308) failures = 0
+      else if (!response || (!done(response.status) && !expired(response))) {
+        // Google may hold more than was confirmed, so ask before sending again.
+        await pause(response)
+        response = await status(session)
       }
-      if (response && done(response.status)) {
-        finished = response
-        break
-      }
-      if (response?.status === 308) {
-        offset = nextByte(response)
-        failures = 0
-        continue
-      }
-      if (response?.status === 404) {
+      if (expired(response)) {
         clearCheckpoint()
         throw new CliError("provider_error", "Google expired the upload session; run the upload again to start over", {
           reason: "upload.session-expired",
           retryable: true,
         })
       }
-      if (response && response.status < 500)
-        throw new CliError("provider_error", `Google refused part of the upload (HTTP ${response.status})`, {
-          reason: "upload.refused",
-        })
-      // A 5xx or a dropped connection: Google may hold more than we think, so ask before sending again.
-      failures++
-      if (failures > (input.retries ?? 5))
-        throw new CliError("provider_error", "the upload kept failing; run it again to continue where it stopped", {
-          reason: "upload.interrupted",
-          retryable: true,
-        })
-      await sleep(Math.min(1000 * 2 ** failures, 30000))
-      const answer = await status(session).catch(() => undefined)
-      if (answer && done(answer.status)) finished = answer
-      else if (answer?.status === 308) offset = nextByte(answer)
+      if (done(response.status)) finished = response
+      else offset = nextByte(response)
     }
   } finally {
     await handle.close()
