@@ -10,6 +10,7 @@ import {
   type RemoteChange,
   readSpreadsheet,
 } from "@wirecat/cli-core/documents"
+import { mirroredText } from "./mirror-text.js"
 
 export type Cell = string | number
 export interface LocalTab {
@@ -23,6 +24,8 @@ export interface MirroredTab {
   rows: number
   columns: number
   hash: string
+  /** Google held cells to the right of the mirrored columns; a snapshot of an older version does not say. */
+  beside?: boolean
 }
 export interface SheetSnapshot {
   kind: "sheet"
@@ -101,14 +104,13 @@ export const parseDelimited = (text: string, delimiter: string): string[][] => {
 const stem = (path: string) => (path.split("/").at(-1) ?? path).replace(/\.[^.]+$/, "")
 
 export const readLocalTabs = async (file: LocalDocument): Promise<LocalTab[]> => {
-  const bytes = readFileSync(file.absolute)
   let tabs: LocalTab[]
   if (/\.(csv|tsv)$/i.test(file.path)) {
-    const text = new TextDecoder().decode(bytes).replace(/^﻿/, "")
+    const text = mirroredText(file).replace(/^\uFEFF/, "")
     const rows = parseDelimited(text, /\.tsv$/i.test(file.path) ? "\t" : ",")
     tabs = [{ title: stem(file.path), rows: rows.map((row) => row.map(typed)) }]
   } else {
-    const sheets = await readSpreadsheet(bytes, "xlsx")
+    const sheets = await readSpreadsheet(readFileSync(file.absolute), "xlsx")
     tabs = sheets.map((sheet) => {
       const rows: Cell[][] = []
       for (const cell of sheet.cells) {
@@ -145,8 +147,26 @@ const size = (rows: Cell[][]) => ({ rows: rows.length, columns: Math.max(0, ...r
 const quoted = (title: string) => `'${title.replace(/'/g, "''")}'`
 const range = (title: string, rows: number, columns: number) =>
   `${quoted(title)}!A1:${columnName(Math.max(columns, 1))}${Math.max(rows, 1)}`
-/** The mirrored columns, every row: rows added below in Google count as a change. */
+/** The first columns, every row: rows added below in Google count as a change. */
 const columnsRange = (title: string, columns: number) => `${quoted(title)}!A1:${columnName(Math.max(columns, 1))}`
+const firstColumns = (rows: Cell[][], columns: number) => trimmed(rows.map((row) => row.slice(0, columns)))
+const cellsBeside = (rows: Cell[][], columns: number) =>
+  rows.some((row) => row.slice(columns).some((cell) => cell !== ""))
+
+/**
+ * Whether columns were inserted, removed or moved in Google: the first `columns` then hold other columns than the
+ * file does. Seen in the header, or in a value of the file that now stands to the right of them in the same row.
+ */
+const columnsMoved = (file: Cell[][], google: Cell[][], columns: number): boolean => {
+  const before = trimmed(file)
+  const [header] = firstColumns(google, columns)
+  if (JSON.stringify(header ?? []) !== JSON.stringify(before[0] ?? [])) return true
+  return google.some((row, r) =>
+    (before[r] ?? []).some(
+      (cell, c) => cell !== "" && cell !== row[c] && !row.slice(0, columns).includes(cell) && row.includes(cell),
+    ),
+  )
+}
 
 /**
  * Google's rows as the file's text. A cell whose value the file already holds keeps its spelling (`1.50` stays
@@ -160,7 +180,14 @@ export const delimitedText = (rows: Cell[][], original: string, delimiter: strin
     const text = was !== undefined && typed(was) === cell ? was : String(cell)
     return text.includes(delimiter) || /["\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
   }
-  const lines = rows.map((row, r) => row.map((cell, c) => field(cell, before[r]?.[c])).join(delimiter))
+  // Google drops empty cells at the end of a row. Each row keeps the length it had, a new one takes the header's,
+  // and all follow when the last columns were removed.
+  const { columns } = size(rows)
+  const widest = columns < size(trimmed(before)).columns ? columns : Number.POSITIVE_INFINITY
+  const lines = rows.map((row, r) => {
+    const length = Math.max(row.length, Math.min((before[r] ?? before[0] ?? []).length, widest))
+    return Array.from({ length }, (_, c) => field(row[c] ?? "", before[r]?.[c])).join(delimiter)
+  })
   const final = /\r?\n$/.test(original) || !original ? eol : ""
   return bom + lines.join(eol) + (lines.length ? final : "")
 }
@@ -179,12 +206,19 @@ const remoteTabs = async (call: Call, id: string): Promise<RemoteTab[]> => {
     title: sheet.properties?.title ?? "",
   }))
 }
-const readRanges = async (call: Call, id: string, ranges: string[]): Promise<unknown[][][]> => {
+const readRanges = async (
+  call: Call,
+  id: string,
+  ranges: string[],
+  valueRenderOption: "UNFORMATTED_VALUE" | "FORMULA" = "UNFORMATTED_VALUE",
+): Promise<unknown[][][]> => {
   if (!ranges.length) return []
   const data = (await call("sheets.spreadsheets.values.batchGet", {
     spreadsheetId: id,
     ranges,
-    valueRenderOption: "UNFORMATTED_VALUE",
+    valueRenderOption,
+    // Left out, a date comes back as its day count.
+    dateTimeRenderOption: "FORMATTED_STRING",
     majorDimension: "ROWS",
   })) as { valueRanges?: { values?: unknown[][] }[] }
   return ranges.map((_, index) => data.valueRanges?.[index]?.values ?? [])
@@ -194,11 +228,13 @@ const readRanges = async (call: Call, id: string, ranges: string[]): Promise<unk
 const snapshotOf = async (call: Call, id: string, written: { sheetId: number; source: string; rows: Cell[][] }[]) => {
   const titles = new Map((await remoteTabs(call, id)).map((tab) => [tab.sheetId, tab.title]))
   const sized = written.map((tab) => ({ ...tab, ...size(tab.rows) }))
-  const values = await readRanges(
-    call,
-    id,
-    sized.map((tab) => range(titles.get(tab.sheetId) ?? "", tab.rows, tab.columns)),
-  )
+  const values = (
+    await readRanges(
+      call,
+      id,
+      sized.map((tab) => quoted(titles.get(tab.sheetId) ?? "")),
+    )
+  ).map(trimmed)
   return {
     kind: "sheet" as const,
     tabs: sized.map((tab, index) => ({
@@ -206,7 +242,8 @@ const snapshotOf = async (call: Call, id: string, written: { sheetId: number; so
       source: tab.source,
       rows: tab.rows,
       columns: tab.columns,
-      hash: hashRows(values[index] ?? []),
+      hash: hashRows(firstColumns(values[index]?.slice(0, tab.rows) ?? [], tab.columns)),
+      beside: cellsBeside(values[index] ?? [], tab.columns),
     })),
   }
 }
@@ -301,6 +338,37 @@ export const recoveredSheet = async (call: Call, id: string): Promise<SheetSnaps
 }
 
 /**
+ * The first cell of each tab that a wider file would write over although the mirror never wrote there. Read as
+ * formulas, so one that shows nothing counts; a cell that already holds the file's value does not.
+ */
+const coveredCells = async (
+  call: Call,
+  id: string,
+  titles: Map<number, string>,
+  pairs: { tab: LocalTab; mirror: MirroredTab | undefined }[],
+): Promise<string[]> => {
+  const wider = pairs.flatMap(({ tab, mirror }) => {
+    const { columns } = size(tab.rows)
+    return mirror && columns > mirror.columns
+      ? [{ rows: tab.rows, title: titles.get(mirror.sheetId) ?? "", from: mirror.columns, columns }]
+      : []
+  })
+  const held = await readRanges(
+    call,
+    id,
+    wider.map((tab) => columnsRange(tab.title, tab.columns)),
+    "FORMULA",
+  )
+  return wider.flatMap((tab, index) => {
+    for (const [r, row] of trimmed(held[index] ?? []).entries())
+      for (const [c, cell] of row.entries())
+        if (c >= tab.from && cell !== "" && cell !== tab.rows[r]?.[c])
+          return [`${quoted(tab.title)}!${columnName(c + 1)}${r + 1}`]
+    return []
+  })
+}
+
+/**
  * Compares the mirrored cells in Google and the file with what the last sync left. One side changed: it is taken,
  * Google's cells written back into a CSV or TSV file. Both changed: a conflict unless `keep` picks a side.
  */
@@ -313,13 +381,14 @@ export const prepareSheet = async (
   const kept = recorded.tabs.filter((tab) => titles.has(tab.sheetId))
   if (kept.length < recorded.tabs.length && keep !== "local")
     return { conflict: "a mirrored tab was deleted in Google", remote: await lastChange(call, id) }
-  const current = (
+  const whole = (
     await readRanges(
       call,
       id,
-      kept.map((tab) => columnsRange(titles.get(tab.sheetId) ?? "", tab.columns)),
+      kept.map((tab) => quoted(titles.get(tab.sheetId) ?? "")),
     )
   ).map(trimmed)
+  const current = kept.map((tab, index) => firstColumns(whole[index] ?? [], tab.columns))
   const recovered = kept.some((tab) => tab.hash === "")
   const remoteChanged = !recovered && kept.some((tab, index) => hashRows(current[index] ?? []) !== tab.hash)
 
@@ -332,7 +401,13 @@ export const prepareSheet = async (
   }))
   const localChanged = recovered || !pairs.every(({ tab, mirror }) => mirror && hashRows(tab.rows) === mirror.hash)
   const pushed = (snapshot: SheetSnapshot): Pushed<SheetSnapshot> => ({ id, url: input.url, snapshot })
-  if (!remoteChanged && !localChanged) return { unchanged: pushed(recorded) }
+  if (!remoteChanged && !localChanged)
+    return {
+      unchanged: pushed({
+        kind: "sheet",
+        tabs: kept.map((tab, index) => ({ ...tab, beside: cellsBeside(whole[index] ?? [], tab.columns) })),
+      }),
+    }
 
   const delimiter = /\.tsv$/i.test(input.file.path) ? "\t" : /\.csv$/i.test(input.file.path) ? "," : undefined
   const [only] = tabs
@@ -340,10 +415,22 @@ export const prepareSheet = async (
   const single = delimiter !== undefined && tabs.length === 1 && kept.length === 1 && only && mirror
   const pulled = (rows: Cell[][]): SheetSnapshot => ({
     kind: "sheet",
-    tabs: mirror ? [{ ...mirror, source: only?.title ?? mirror.source, ...size(rows), hash: hashRows(rows) }] : [],
+    tabs: mirror
+      ? [
+          {
+            ...mirror,
+            source: only?.title ?? mirror.source,
+            ...size(rows),
+            hash: hashRows(rows),
+            beside: cellsBeside(whole[0] ?? [], size(rows).columns),
+          },
+        ]
+      : [],
   })
-  if (remoteChanged && localChanged && single && hashRows(only.rows) === hashRows(current[0] ?? []))
-    return { unchanged: pushed(pulled(current[0] ?? [])) }
+  if (remoteChanged && localChanged && single) {
+    const same = firstColumns(whole[0] ?? [], Math.max(mirror.columns, size(only.rows).columns))
+    if (hashRows(only.rows) === hashRows(same)) return { unchanged: pushed(pulled(same)) }
+  }
   let take: "local" | "remote" = remoteChanged ? "remote" : "local"
   if (remoteChanged && localChanged) {
     if (!keep) return { conflict: "the mirrored cells changed here and in Google", remote: await lastChange(call, id) }
@@ -361,13 +448,28 @@ export const prepareSheet = async (
         conflict: "the Sheet changed in Google; only CSV and TSV files take changes back, so choose --keep local",
         remote: await lastChange(call, id),
       }
-    const rows = current[0] ?? []
-    return {
-      local: delimitedText(rows, readFileSync(input.file.absolute, "utf8"), delimiter),
-      remote: false,
-      write: async () => pushed(pulled(rows)),
+    const beside = mirror.beside || cellsBeside(whole[0] ?? [], mirror.columns)
+    const moved = beside && columnsMoved(only.rows, whole[0] ?? [], mirror.columns)
+    if (moved && keep !== "remote" && keep !== "local")
+      return {
+        conflict: `columns were added, removed or renamed in Google, and the Sheet holds more than the ${mirror.columns} mirrored columns; --keep google takes every column of the tab into the file, --keep local writes the file over the first ${mirror.columns}`,
+        remote: await lastChange(call, id),
+      }
+    if (!moved || keep === "remote") {
+      const rows = (moved ? whole[0] : current[0]) ?? []
+      return {
+        local: delimitedText(rows, mirroredText(input.file), delimiter),
+        remote: false,
+        write: async () => pushed(pulled(rows)),
+      }
     }
   }
+  const covered = recovered || keep === "local" ? [] : await coveredCells(call, id, titles, pairs)
+  if (covered.length)
+    return {
+      conflict: `the file has new columns where the Sheet already holds other cells (${covered.join(", ")}); move those cells in Google, or write over them with --keep local`,
+      remote: await lastChange(call, id),
+    }
   return {
     remote: true,
     write: async () => {

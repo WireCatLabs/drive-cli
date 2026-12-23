@@ -1,0 +1,9 @@
+language js
+
+or {
+  `new TextDecoder()`,
+  `readFileSync($file, "utf8")`,
+  `readFileSync($file, "utf-8")`
+} as $lossy where {
+  register_diagnostic(span=$lossy, message="This turns bytes that are not UTF-8 into replacement characters, which the mirror then writes into both copies. Read the file through mirroredText.", severity="error")
+}

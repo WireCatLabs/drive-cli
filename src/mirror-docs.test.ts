@@ -3,7 +3,8 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { markdownBlocks } from "@wirecat/cli-core/documents"
 import { describe, expect, it } from "vitest"
-import { editRequests, insertRequests, prepareDoc, readDoc, representable } from "./mirror-docs.js"
+import { UNREADABLE } from "./documents.js"
+import { editRequests, insertRequests, prepareDoc, readDoc, representable, wouldDelete } from "./mirror-docs.js"
 
 const paragraph = (start: number, text: string, extra: Record<string, unknown> = {}, style: object = {}) => ({
   startIndex: start,
@@ -147,6 +148,130 @@ describe("editRequests", () => {
   })
 })
 
+describe("content no block holds", () => {
+  type Part = { startIndex: number; endIndex: number } & Record<string, unknown>
+  const run = (start: number, content: string) => ({
+    startIndex: start,
+    endIndex: start + content.length,
+    textRun: { content },
+  })
+  const line = (start: number, elements: Part[], extra: object = {}) => ({
+    startIndex: start,
+    endIndex: elements.at(-1)?.endIndex ?? start,
+    paragraph: { elements, paragraphStyle: { namedStyleType: "NORMAL_TEXT" }, ...extra },
+  })
+  const person = {
+    startIndex: 15,
+    endIndex: 16,
+    person: { personProperties: { name: "Anna", email: "anna@example.invalid" } },
+  }
+  /** "Intro", an uploaded picture, "Owner <person chip> signs", "End". */
+  const doc = readDoc({
+    body: {
+      content: [
+        { startIndex: 0, endIndex: 1, sectionBreak: {} },
+        line(1, [run(1, "Intro\n")]),
+        line(7, [{ startIndex: 7, endIndex: 8, inlineObjectElement: { inlineObjectId: "p" } }, run(8, "\n")]),
+        line(9, [run(9, "Owner "), person, run(16, " signs\n")]),
+        line(23, [run(23, "End\n")]),
+      ],
+    },
+    inlineObjects: { p: { inlineObjectProperties: { embeddedObject: { imageProperties: {} } } } },
+  })
+  const blocks = doc.placed.map((item) => item.block)
+  const changed = { kind: "paragraph" as const, inlines: [{ text: "changed" }] }
+  const deletions = (read: typeof doc, next: typeof blocks) =>
+    editRequests(read, next).flatMap((request) =>
+      "deleteContentRange" in request
+        ? [(request.deleteContentRange as { range: { startIndex: number; endIndex: number } }).range]
+        : [],
+    )
+
+  it("reads a chip as the words it shows", () => {
+    expect(blocks[1]).toEqual({ kind: "paragraph", inlines: [{ text: "Owner Anna signs" }] })
+    expect(doc.opaque).toEqual([
+      { name: "a picture", start: 7, end: 8 },
+      { name: "a person chip", start: 15, end: 16 },
+    ])
+  })
+
+  it("deletes only the edited paragraph, not the picture after it", () => {
+    const next = [changed, ...blocks.slice(1)]
+    expect(wouldDelete(doc, next)).toEqual([])
+    expect(deletions(doc, next)).toEqual([{ startIndex: 1, endIndex: 7 }])
+  })
+
+  it("names what an edit would delete, and never deletes it unnamed", () => {
+    const options = blocks.map((block) => [[block], [], [changed], [changed, block]])
+    for (const a of options[0] ?? [])
+      for (const b of options[1] ?? [])
+        for (const c of options[2] ?? []) {
+          const next = [...a, ...b, ...c]
+          const hit = doc.opaque.filter((item) =>
+            deletions(doc, next).some((range) => item.start < range.endIndex && range.startIndex < item.end),
+          )
+          expect(wouldDelete(doc, next)).toEqual(hit.map((item) => item.name))
+        }
+    expect(wouldDelete(doc, [blocks[0] as (typeof blocks)[0], changed, ...blocks.slice(2)])).toEqual(["a person chip"])
+    expect(wouldDelete(doc, [changed])).toEqual(["a picture", "a person chip"])
+  })
+
+  it.each(Object.entries(UNREADABLE).filter(([kind]) => !["sectionBreak", "tableOfContents"].includes(kind)))(
+    "keeps %s, in a paragraph and in a table cell",
+    (kind, name) => {
+      const part = { startIndex: 3, endIndex: 4, [kind]: {} }
+      const inText = readDoc({ body: { content: [line(1, [run(1, "a "), part, run(4, "\n")])] } })
+      expect(wouldDelete(inText, [changed])).toEqual([name])
+      const cell = { content: [line(1, [run(1, "a "), part, run(4, "\n")])] }
+      const inTable = readDoc({
+        body: { content: [{ startIndex: 1, endIndex: 6, table: { tableRows: [{ tableCells: [cell] }] } }] },
+      })
+      expect(wouldDelete(inTable, [changed])).toEqual([name])
+    },
+  )
+
+  it("keeps a floating picture, content the API hides, and a kind Google added later", () => {
+    const read = (elements: object[], extra: object = {}) =>
+      readDoc({ body: { content: [line(1, elements as Part[], extra)] } })
+    expect(wouldDelete(read([run(1, "a\n")], { positionedObjectIds: ["p"] }), [changed])).toEqual(["a picture"])
+    expect(wouldDelete(read([run(1, "a\uE907\n")]), [changed])).toEqual(["content this version cannot read"])
+    const added = { startIndex: 2, endIndex: 3, somethingNew: {} }
+    expect(wouldDelete(read([run(1, "a"), added, run(3, "\n")]), [changed])).toEqual([
+      "content this version cannot read",
+    ])
+  })
+
+  it.each(["sectionBreak", "tableOfContents"] as const)("does not edit the paragraph a %s follows", (kind) => {
+    const read = readDoc({
+      body: {
+        content: [line(1, [run(1, "a\n")]), { startIndex: 3, endIndex: 5, [kind]: {} }, line(5, [run(5, "b\n")])],
+      },
+    })
+    const [first, second] = read.placed.map((item) => item.block)
+    if (!first || !second) throw new Error("missing block")
+    expect(wouldDelete(read, [changed, second])).toEqual([UNREADABLE[kind]])
+    expect(wouldDelete(read, [first, changed])).toEqual([])
+  })
+
+  it("edits a paragraph that holds one picture from the web as an image block", () => {
+    const read = readDoc({
+      body: {
+        content: [
+          line(1, [{ startIndex: 1, endIndex: 2, inlineObjectElement: { inlineObjectId: "p" } }, run(2, "\n")]),
+        ],
+      },
+      inlineObjects: {
+        p: {
+          inlineObjectProperties: {
+            embeddedObject: { imageProperties: { sourceUri: "https://example.invalid/a.png" } },
+          },
+        },
+      },
+    })
+    expect(read).toMatchObject({ placed: [{ block: { kind: "image" } }], opaque: [], needsTrailingParagraph: true })
+  })
+})
+
 describe("prepareDoc", () => {
   const googleDoc = (notes: string, extra: Record<string, unknown> = {}) => ({
     revisionId: "rev-2",
@@ -204,6 +329,17 @@ describe("prepareDoc", () => {
       local: "# Plan\n\n- [x] call\n\nnotes from the laptop\n\nnotes from Google\n",
       remote: true,
     })
+  })
+
+  it("refuses an edit that would delete a picture, whatever side is kept", async () => {
+    const { call, input, writes } = await setup("# Plan\n\n- [ ] call\n\nnotes changed\n", "notes", {
+      positionedObjectIds: ["picture"],
+    })
+    for (const keep of [undefined, "local", "remote"] as const)
+      expect(await prepareDoc(call, { ...input, ...(keep ? { keep } : {}) })).toMatchObject({
+        conflict: expect.stringContaining("holds a picture in Google"),
+      })
+    expect(writes).toEqual([])
   })
 
   it("never takes pending suggestions, whatever side is kept", async () => {

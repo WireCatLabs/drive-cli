@@ -3,7 +3,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { captureStreams, isCliError } from "@wirecat/cli-base"
 import { describe, expect, it, vi } from "vitest"
-import { parseDelimited, typed } from "./mirror-sheets.js"
+import { delimitedText, parseDelimited, typed } from "./mirror-sheets.js"
 import { FOLDER, SHEET } from "./model.js"
 import { mcpClient } from "./testing/mcp.js"
 import { commandResult, testProgram as createProgram, fixture, workbook } from "./testing.js"
@@ -24,12 +24,14 @@ const fakeGoogle = () => {
   const calls: string[] = []
   let ids = 0
   const tabOf = (spreadsheetId: string, range: string) => {
-    const match = /^'((?:[^']|'')*)'!A1:([A-Z]+)(\d*)$/.exec(range)
+    const match = /^'((?:[^']|'')*)'(?:!A1:([A-Z]+)(\d*))?$/.exec(range)
     if (!match) throw new Error(`unexpected range ${range}`)
     const title = (match[1] as string).replace(/''/g, "'")
     const tab = tabs.get(spreadsheetId)?.find((item) => item.title === title)
     if (!tab) throw new Error(`no tab ${title}`)
-    const columns = [...(match[2] as string)].reduce((sum, letter) => sum * 26 + letter.charCodeAt(0) - 64, 0)
+    const columns = match[2]
+      ? [...match[2]].reduce((sum, letter) => sum * 26 + letter.charCodeAt(0) - 64, 0)
+      : Number.POSITIVE_INFINITY
     return { tab, rows: match[3] ? Number(match[3]) : Number.POSITIVE_INFINITY, columns }
   }
   const call = async (method: string, params: Record<string, unknown>, body?: Record<string, unknown>) => {
@@ -103,7 +105,12 @@ const fakeGoogle = () => {
         return {
           valueRanges: (params.ranges as string[]).map((range) => {
             const { tab, rows, columns } = tabOf(String(params.spreadsheetId), range)
-            return { values: tab.cells.slice(0, rows).map((row) => row.slice(0, columns)) }
+            const shown = (cell: Cell) => {
+              const date = typeof cell === "string" && /^date:(\d+)=(.*)$/.exec(cell)
+              if (!date) return cell
+              return params.dateTimeRenderOption === "FORMATTED_STRING" ? (date[2] as string) : Number(date[1])
+            }
+            return { values: tab.cells.slice(0, rows).map((row) => row.slice(0, columns).map(shown)) }
           }),
         }
       default:
@@ -271,6 +278,122 @@ describe("mirrors", () => {
     expect((await t.run("mirrors", "sync")).result).toMatchObject({
       items: [{ pulled: [], updated: [], unchanged: 1 }],
     })
+  })
+
+  const mirrored = async (name: string, text: string | Buffer) => {
+    const t = setup()
+    t.write(name, text)
+    await t.run("mirrors", "add", t.local, "--parent", "root-folder")
+    const first = await t.run("mirrors", "sync")
+    const id = [...t.google.files.entries()].find(([, file]) => file.mimeType === SHEET)?.[0] as string
+    const tab = t.google.tabs.get(id)?.[0]
+    return { ...t, first, cells: tab?.cells ?? [], text: () => readFileSync(join(t.local, name), "utf8") }
+  }
+  const insertColumn = (cells: Cell[][], at: number, values: Cell[]) => {
+    cells.forEach((row, index) => {
+      row.splice(at, 0, values[index] ?? "")
+    })
+  }
+
+  it("does not drop a column from the file when a colleague inserts one before it", async () => {
+    const t = await mirrored("people.csv", "name,phone,email\nAnna,1,a@example.invalid\n")
+    insertColumn(t.cells, 1, ["city", "Riga"])
+    const stopped = await t.run("mirrors", "sync")
+    expect(stopped.result).toMatchObject({
+      items: [
+        { pulled: [], conflicts: [{ path: "people.csv", reason: expect.stringContaining("columns were added") }] },
+      ],
+    })
+    expect(t.text()).toBe("name,phone,email\nAnna,1,a@example.invalid\n")
+    expect((await t.run("mirrors", "sync", "--keep", "google")).error).toBeUndefined()
+    expect(t.text()).toBe("name,city,phone,email\nAnna,Riga,1,a@example.invalid\n")
+    expect((await t.run("mirrors", "sync")).result).toMatchObject({ items: [{ unchanged: 1 }] })
+  })
+
+  it("sees cells a colleague shifted out of the mirrored columns in one row", async () => {
+    const t = await mirrored("people.csv", "name,phone\nAnna,1\nOleg,2\n")
+    t.cells[1]?.splice(1, 0, "Riga")
+    const stopped = await t.run("mirrors", "sync")
+    expect(stopped.result).toMatchObject({ items: [{ conflicts: [{ path: "people.csv" }] }] })
+    expect((await t.run("mirrors", "sync", "--keep", "local")).error).toBeUndefined()
+    expect(t.cells[1]).toEqual(["Anna", 1, 1])
+    expect(t.text()).toBe("name,phone\nAnna,1\nOleg,2\n")
+  })
+
+  it("does not take a colleague's own column in when a mirrored one was deleted", async () => {
+    const t = await mirrored("people.csv", "name,phone\nAnna,1\n")
+    insertColumn(t.cells, 2, ["notes", "private"])
+    expect((await t.run("mirrors", "sync")).result).toMatchObject({ items: [{ unchanged: 1 }] })
+    for (const row of t.cells) row.splice(1, 1)
+    expect((await t.run("mirrors", "sync")).result).toMatchObject({ items: [{ conflicts: [{ path: "people.csv" }] }] })
+    expect(t.text()).toBe("name,phone\nAnna,1\n")
+  })
+
+  it("brings a date typed in Google back as the date it shows", async () => {
+    const t = await mirrored("plan.csv", "task,due\ncall,soon\n")
+    ;(t.cells[1] as Cell[])[1] = "date:46357=2026-12-01"
+    expect((await t.run("mirrors", "sync")).error).toBeUndefined()
+    expect(t.text()).toBe("task,due\ncall,2026-12-01\n")
+  })
+
+  it("takes a cell edit while a colleague's own column changes beside it", async () => {
+    const t = await mirrored("prices.csv", "item,price\ntea,2\n")
+    insertColumn(t.cells, 2, ["twice", 4])
+    t.cells[1]?.splice(1, 2, 3, 6)
+    expect((await t.run("mirrors", "sync")).error).toBeUndefined()
+    expect(t.text()).toBe("item,price\ntea,3\n")
+  })
+
+  it("does not write a new column of the file over a colleague's cells", async () => {
+    const t = await mirrored("a.csv", "a,b\n1,2\n")
+    insertColumn(t.cells, 2, ["mine", "=B2*2"])
+    t.write("a.csv", "a,b,c\n1,2,3\n")
+    const stopped = await t.run("mirrors", "sync")
+    expect(stopped.result).toMatchObject({
+      items: [{ updated: [], conflicts: [{ path: "a.csv", reason: expect.stringContaining("'a'!C1") }] }],
+    })
+    expect(t.cells).toEqual([
+      ["a", "b", "mine"],
+      [1, 2, "=B2*2"],
+    ])
+    expect((await t.run("mirrors", "sync", "--keep", "local")).error).toBeUndefined()
+    expect(t.cells).toEqual([
+      ["a", "b", "c"],
+      [1, 2, 3],
+    ])
+  })
+
+  it("sends a new column of the file into empty cells", async () => {
+    const t = await mirrored("a.csv", "a,b\n1,2\n")
+    t.write("a.csv", "a,b,c\n1,2,3\n")
+    expect((await t.run("mirrors", "sync")).error).toBeUndefined()
+    expect(t.cells[1]).toEqual([1, 2, 3])
+  })
+
+  it.each([
+    ["clients.csv", "a,\xcf\xf0\xe8\xe2\xe5\xf2\n"],
+    ["clients.tsv", "a\t\xcf\xf0\xe8\xe2\xe5\xf2\n"],
+    ["notes.md", "# \xcf\xf0\xe8\xe2\xe5\xf2\n"],
+  ])("refuses %s when it is not UTF-8, and sends nothing", async (name, text) => {
+    const bytes = Buffer.from(text, "latin1")
+    const t = await mirrored(name, bytes)
+    expect(t.first.result).toMatchObject({
+      items: [{ created: [], errors: [{ path: name, message: expect.stringContaining("not UTF-8") }] }],
+    })
+    expect(t.google.calls).not.toContain("drive.files.create")
+    expect(readFileSync(join(t.local, name))).toEqual(bytes)
+  })
+
+  it("refuses a mirrored file that was saved again in another encoding", async () => {
+    const t = await mirrored("a.csv", "a\n1\n")
+    const bytes = Buffer.from("\xcf\xf0\n1\n", "latin1")
+    t.write("a.csv", bytes)
+    ;(t.cells[1] as Cell[])[0] = 2
+    expect((await t.run("mirrors", "sync", "--keep", "google")).result).toMatchObject({
+      items: [{ pulled: [], errors: [{ path: "a.csv" }] }],
+    })
+    expect(readFileSync(join(t.local, "a.csv"))).toEqual(bytes)
+    expect(t.cells).toEqual([["a"], [2]])
   })
 
   it("does not write Google's changes into an XLSX file", async () => {
@@ -454,6 +577,14 @@ describe("mirrors watch", () => {
 })
 
 describe("CSV values", () => {
+  it("changes only the lines whose cells changed, empty last fields included", () => {
+    const text = "a,b,c\n1,2,\n3,,\n4,5,6\n"
+    const google = [["a", "b", "c"], [9, 2], [3], [4, 5, 6], [7]]
+    expect(delimitedText(google, text, ",")).toBe("a,b,c\n9,2,\n3,,\n4,5,6\n7,,\n")
+    expect(delimitedText([["a", "b"], [1, 2], [3], [4, 5]], text, ",")).toBe("a,b\n1,2\n3,\n4,5\n")
+    expect(delimitedText([["a"], [2]], "a,\n1,\n", ",")).toBe("a,\n2,\n")
+  })
+
   it("reads quoted fields, doubled quotes and line breaks", () => {
     expect(parseDelimited('a,"b, c","say ""hi""","two\nlines"\r\nx,,z', ",")).toEqual([
       ["a", "b, c", 'say "hi"', "two\nlines"],

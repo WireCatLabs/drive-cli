@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs"
 import {
   type Block,
   blockKey,
@@ -15,7 +14,9 @@ import {
   type Pushed,
   spliceMarkdown,
 } from "@wirecat/cli-core/documents"
+import { UNREADABLE } from "./documents.js"
 import { type Call, lastChange } from "./mirror-sheets.js"
+import { mirroredText } from "./mirror-text.js"
 
 export interface DocSnapshot {
   kind: "doc"
@@ -79,7 +80,7 @@ export const representable = (blocks: Block[]): Block[] =>
   })
 
 export const localBlocks = async (file: LocalDocument): Promise<Block[]> =>
-  representable(await markdownBlocks(readFileSync(file.absolute, "utf8")))
+  representable(await markdownBlocks(mirroredText(file)))
 
 const sameBlocks = (a: Block[], b: Block[]) =>
   a.length === b.length && a.every((block, index) => blockKey(block) === blockKey(b[index] as Block))
@@ -94,13 +95,11 @@ interface TextStyle {
 interface ParagraphElement {
   startIndex?: number
   endIndex?: number
-  textRun?: {
-    content?: string
-    textStyle?: TextStyle
-    suggestedInsertionIds?: string[]
-    suggestedDeletionIds?: string[]
-  }
+  textRun?: { content?: string; textStyle?: TextStyle }
   inlineObjectElement?: { inlineObjectId?: string }
+  person?: { personProperties?: { name?: string; email?: string } }
+  richLink?: { richLinkProperties?: { title?: string; uri?: string } }
+  dateElement?: { dateElementProperties?: { displayText?: string } }
 }
 interface Paragraph {
   elements?: ParagraphElement[]
@@ -111,6 +110,8 @@ interface Paragraph {
     borderBottom?: { width?: { magnitude?: number } }
   }
   bullet?: { listId?: string; nestingLevel?: number }
+  /** Pictures that float beside the text: they go when the paragraph they are anchored to goes. */
+  positionedObjectIds?: string[]
   suggestedParagraphStyleChanges?: unknown
   suggestedBulletChanges?: unknown
 }
@@ -131,6 +132,16 @@ interface DocsDocument {
     { inlineObjectProperties?: { embeddedObject?: { imageProperties?: { sourceUri?: string } } } }
   >
 }
+/** Google puts this character into a text run for content its API does not return. */
+const PLACEHOLDER = "\uE907"
+const UNKNOWN = "content this version cannot read"
+
+/** Something in the Doc that no block holds: an edit may not delete any part of it. */
+export interface Opaque {
+  name: string
+  start: number
+  end: number
+}
 /** A block read from the Doc, with the index range it occupies. */
 export interface Placed {
   block: Block
@@ -140,6 +151,7 @@ export interface Placed {
 export interface ReadDoc {
   revisionId: string
   placed: Placed[]
+  opaque: Opaque[]
   /** Where text goes to land after every block: the start of the Doc's last, empty paragraph. */
   end: number
   /** True when the last paragraph holds text, so an append must first open an empty one. */
@@ -147,9 +159,22 @@ export interface ReadDoc {
   suggestions: boolean
 }
 
+/** A chip reads as the words it shows, so a word a colleague turned into a chip stays in the file. */
+const chipText = ({ person, richLink, dateElement }: ParagraphElement): Inline | undefined => {
+  const link = richLink?.richLinkProperties
+  const text =
+    person?.personProperties?.name ||
+    person?.personProperties?.email ||
+    link?.title ||
+    link?.uri ||
+    dateElement?.dateElementProperties?.displayText
+  return text ? { text, ...(link?.uri ? { link: link.uri } : {}) } : undefined
+}
 const inlinesOf = (elements: ParagraphElement[]): Inline[] =>
   normalizeInlines(
     elements.flatMap((element): Inline[] => {
+      const chip = chipText(element)
+      if (chip) return [chip]
       const run = element.textRun
       if (!run?.content) return []
       const style = run.textStyle ?? {}
@@ -170,17 +195,69 @@ const listKind = (document: DocsDocument, listId: string, level: number): ListKi
   if (glyph?.glyphType && glyph.glyphType !== "GLYPH_TYPE_UNSPECIFIED" && glyph.glyphType !== "NONE") return "number"
   return "check"
 }
+const isSuggested = (value: unknown) => {
+  const { suggestedInsertionIds, suggestedDeletionIds } = (value ?? {}) as Record<string, unknown[] | undefined>
+  return Boolean(suggestedInsertionIds?.length || suggestedDeletionIds?.length)
+}
 const hasSuggestion = (paragraph: Paragraph) =>
   Boolean(paragraph.suggestedParagraphStyleChanges || paragraph.suggestedBulletChanges) ||
-  (paragraph.elements ?? []).some(
-    (element) => element.textRun?.suggestedInsertionIds?.length || element.textRun?.suggestedDeletionIds?.length,
+  (paragraph.elements ?? []).some((element) => Object.values(element).some(isSuggested))
+const kindsOf = (element: object) => Object.keys(element).filter((key) => key !== "startIndex" && key !== "endIndex")
+const nameOf = (kind: string) => (UNREADABLE as Record<string, string>)[kind] ?? UNKNOWN
+
+const isBlank = ({ textRun }: ParagraphElement) => Boolean(textRun && !textRun.content?.trim())
+
+/** The one picture of a paragraph with nothing else in it, when Google still knows the address it came from. */
+const webImage = (document: DocsDocument, { elements = [], bullet, positionedObjectIds }: Paragraph) => {
+  const others = elements.filter((element) => !element.inlineObjectElement)
+  const [image, second] = elements.flatMap((element) => element.inlineObjectElement ?? [])
+  if (!image?.inlineObjectId || second || bullet?.listId || positionedObjectIds?.length) return undefined
+  if (!others.every(isBlank)) return undefined
+  return document.inlineObjects?.[image.inlineObjectId]?.inlineObjectProperties?.embeddedObject?.imageProperties
+    ?.sourceUri
+}
+
+/** Everything in the Doc that `readDoc` leaves out of the blocks, table cells included. */
+const opaqueIn = (document: DocsDocument, content: StructuralElement[], inTable = false): Opaque[] =>
+  content.flatMap((element): Opaque[] => {
+    const start = element.startIndex ?? 0
+    const end = element.endIndex ?? start
+    if (element.table) {
+      const cells = (element.table.tableRows ?? []).flatMap((row) => row.tableCells ?? [])
+      const inside = cells.flatMap((cell) => opaqueIn(document, cell.content ?? [], true))
+      return inTable ? [{ name: "a table inside a table", start, end }, ...inside] : inside
+    }
+    if (element.paragraph) {
+      const { paragraph } = element
+      const floating = paragraph.positionedObjectIds?.length ? [{ name: "a picture", start, end }] : []
+      if (!inTable && webImage(document, paragraph)) return floating
+      const inline = (paragraph.elements ?? []).flatMap((part) => {
+        const hidden = part.textRun?.content?.includes(PLACEHOLDER) ? [UNKNOWN] : []
+        const names = [...hidden, ...kindsOf(part).flatMap((kind) => (kind === "textRun" ? [] : [nameOf(kind)]))]
+        return names.map((name) => ({ name, start: part.startIndex ?? start, end: part.endIndex ?? end }))
+      })
+      return [...floating, ...inline]
+    }
+    // Every Doc opens with a section break. Before a later one, or a table of contents, Google refuses to delete the
+    // line break that ends the paragraph above, so that character belongs to it.
+    if (start === 0) return []
+    return kindsOf(element).map((kind) => ({ name: nameOf(kind), start: start - 1, end }))
+  })
+const suggestedIn = (content: StructuralElement[]): boolean =>
+  content.some(
+    (element) =>
+      Object.values(element).some(isSuggested) ||
+      (element.paragraph && hasSuggestion(element.paragraph)) ||
+      element.table?.tableRows?.some(
+        (row) =>
+          isSuggested(row) || row.tableCells?.some((cell) => isSuggested(cell) || suggestedIn(cell.content ?? [])),
+      ),
   )
 
 /** The Doc as blocks. `ticks` are the checklist ticks Google's Markdown export shows, in document order. */
 export const readDoc = (document: DocsDocument, ticks: boolean[] = []): ReadDoc => {
   const content = document.body?.content ?? []
   const placed: Placed[] = []
-  let suggestions = false
   let tick = 0
   const checkCount = content.filter((element) => {
     const bullet = element.paragraph?.bullet
@@ -204,11 +281,10 @@ export const readDoc = (document: DocsDocument, ticks: boolean[] = []): ReadDoc 
     }
     const paragraph = element.paragraph
     if (!paragraph) continue
-    if (hasSuggestion(paragraph)) suggestions = true
     const elements = paragraph.elements ?? []
     const style = paragraph.paragraphStyle ?? {}
     const inlines = inlinesOf(elements)
-    const image = elements.find((part) => part.inlineObjectElement)?.inlineObjectElement?.inlineObjectId
+    const url = webImage(document, paragraph)
     let block: Block | undefined
     if (paragraph.bullet?.listId) {
       const depth = paragraph.bullet.nestingLevel ?? 0
@@ -225,9 +301,8 @@ export const readDoc = (document: DocsDocument, ticks: boolean[] = []): ReadDoc 
           inlines: checked ? inlines.map(({ strike: _, ...rest }) => rest) : inlines,
         }
       } else block = { kind: "item", list, depth, inlines }
-    } else if (image && !plain(inlines).trim()) {
-      const url = document.inlineObjects?.[image]?.inlineObjectProperties?.embeddedObject?.imageProperties?.sourceUri
-      block = url ? { kind: "image", url, alt: "" } : undefined
+    } else if (url) {
+      block = { kind: "image", url, alt: "" }
     } else if (/^HEADING_[1-6]$/.test(style.namedStyleType ?? "")) {
       block = { kind: "heading", level: Number(style.namedStyleType?.at(-1)) as 1, inlines }
     } else if (style.shading?.backgroundColor?.color && inlines.length && inlines.every((inline) => inline.code)) {
@@ -245,14 +320,15 @@ export const readDoc = (document: DocsDocument, ticks: boolean[] = []): ReadDoc 
     if (block) placed.push({ block, start, end })
   }
   const last = content.at(-1)
-  const lastEmpty = Boolean(last?.paragraph && !plain(inlinesOf(last.paragraph.elements ?? [])).trim())
+  const lastEmpty = Boolean(last?.paragraph && (last.paragraph.elements ?? []).every(isBlank))
   const endIndex = last?.endIndex ?? 2
   return {
     revisionId: document.revisionId ?? "",
     placed,
+    opaque: opaqueIn(document, content),
     end: lastEmpty ? (last?.startIndex ?? endIndex - 1) : endIndex - 1,
     needsTrailingParagraph: !lastEmpty,
-    suggestions,
+    suggestions: suggestedIn(content),
   }
 }
 
@@ -402,6 +478,28 @@ export const insertRequests = (blocks: Block[], at: number): Request[] => {
   return requests
 }
 
+/**
+ * What an edit of `placed[from, to)` deletes: up to the next block, so the empty paragraphs between go too, but not
+ * past the edited blocks into something no block holds.
+ */
+const replacedRange = (doc: ReadDoc, from: number, to: number, end: number) => {
+  const start = doc.placed[from]?.start ?? end
+  if (from === to) return { start, stop: start }
+  const own = Math.max(start, doc.placed[to - 1]?.end ?? start)
+  const next = doc.placed[to]?.start ?? end
+  const stop = doc.opaque.reduce((low, item) => (item.start >= own ? Math.min(low, item.start) : low), next)
+  return { start, stop }
+}
+/** The names of what turning the Doc into `next` would delete although no block holds it. */
+export const wouldDelete = (doc: ReadDoc, next: Block[]): string[] => {
+  const ranges = diffBlocks(
+    doc.placed.map((item) => item.block),
+    next,
+  ).map((hunk) => replacedRange(doc, hunk.from, hunk.to, doc.end))
+  const hit = doc.opaque.filter((item) => ranges.some(({ start, stop }) => item.start < stop && start < item.end))
+  return [...new Set(hit.map((item) => item.name))]
+}
+
 /** One all-or-nothing request list that turns the Doc into `next`, hunk by hunk from the end. */
 export const editRequests = (doc: ReadDoc, next: Block[]): Request[] => {
   const hunks = diffBlocks(
@@ -415,8 +513,7 @@ export const editRequests = (doc: ReadDoc, next: Block[]): Request[] => {
     end += 1
   }
   for (const hunk of [...hunks].reverse()) {
-    const start = doc.placed[hunk.from]?.start ?? end
-    const stop = doc.placed[hunk.to]?.start ?? end
+    const { start, stop } = replacedRange(doc, hunk.from, hunk.to, end)
     if (stop > start) requests.push({ deleteContentRange: { range: { startIndex: start, endIndex: stop } } })
     requests.push(...insertRequests(hunk.blocks, start))
   }
@@ -486,7 +583,7 @@ export const prepareDoc = async (
   const doc = await fetchDoc(call, id)
   // Suggested text reads as if it were accepted; it must neither reach the file nor be written over.
   if (doc.suggestions) return { conflict: "the Doc has pending suggestions; accept or reject them in Google first" }
-  const text = readFileSync(input.file.absolute, "utf8")
+  const text = mirroredText(input.file)
   const local = representable(await markdownBlocks(text))
   const current = doc.placed.map((item) => item.block)
   const merged = mergeBlocks(recorded.local, recorded.written, local, current, keep)
@@ -509,6 +606,13 @@ export const prepareDoc = async (
       remote: await lastChange(call, id),
     }
   else next = merged.blocks
+
+  const lost = wouldDelete(doc, next)
+  if (lost.length)
+    return {
+      conflict: `the part you changed holds ${lost.join(", ")} in Google, which this edit would delete; undo the change in the file and make it in Google`,
+      remote: await lastChange(call, id),
+    }
 
   let content: string | undefined
   if (!sameBlocks(local, next)) {
