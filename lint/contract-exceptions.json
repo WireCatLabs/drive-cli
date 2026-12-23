@@ -1,0 +1,6 @@
+[
+  {
+    "contract": "documentCommandsContract",
+    "reason": "It allows no override of a shared command and wants an id in each search hit. drive keeps reviewed overrides in src/contract-overrides.ts, and its hits name a document by ref."
+  }
+]
