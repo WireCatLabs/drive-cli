@@ -53,8 +53,21 @@ For CSV or TSV, Google cell changes can return to the local file. Local XLSX cha
 Sheets, but Sheets changes cannot be written back to XLSX.
 
 A Sheet mirror owns the range it first wrote. It updates that range and keeps neighboring cells
-and unrelated tabs. The first row becomes a bold frozen header. Inspect the result when formulas,
+and unrelated tabs. When a colleague inserts, removes or renames a column and the Sheet also holds cells
+beside the mirrored ones, or when a new column of your file would land on cells that are already filled,
+sync reports a conflict instead of writing. The first row becomes a bold frozen header. Inspect the result when formulas,
 formatting or workbook layout matter; mirroring is not a complete Google document backup.
+
+Text files must be UTF-8. Sync refuses a file in another encoding and leaves both sides as they are; save
+the file as UTF-8 first (in Excel, the format is called CSV UTF-8).
+
+## What a Doc holds and Markdown does not
+
+A colleague can put a picture, a person or date chip, a footnote, an equation, a page break or a table of
+contents into the Doc. These stay in the Doc and are not written into the file; a chip appears there as the
+words it shows. If you then change that paragraph or table in the file, sync refuses the edit and names what
+it would delete, even with `--keep`. Undo the change in the file and make it in Google. Other paragraphs sync
+as usual.
 
 ## Local images
 

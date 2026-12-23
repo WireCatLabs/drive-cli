@@ -17,6 +17,7 @@
       "!contracts/wirecat.json"
     ]
   },
+  "plugins": [{ "path": "./lint/mirrored-text.grit", "includes": ["src/mirror*.ts", "!**/*.test.ts"] }],
   "overrides": [
     {
       "includes": ["src/**", "!**/*.test.ts", "!src/testing/mcp.ts"],
