@@ -103,7 +103,9 @@ export const googleUploadRequest =
     if (typeof data === "string" && data.trim()) {
       try {
         data = JSON.parse(data)
-      } catch {}
+      } catch {
+        // Not JSON: the text itself is the answer's data.
+      }
     }
     return { status: response.status, header, data }
   }

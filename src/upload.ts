@@ -165,7 +165,10 @@ export const uploadFile = async (input: UploadInput): Promise<UploadedFile> => {
     for (;;) {
       const answer = await input
         .request({ url, method: "PUT", headers: { "Content-Range": `bytes */${size}` } })
-        .catch(() => undefined)
+        .catch(() => {
+          // No answer is a failed try: `pause` counts it, and ends the upload after too many.
+          return undefined
+        })
       if (answer && (done(answer.status) || answer.status === 308 || expired(answer))) return answer
       await pause(answer)
     }
@@ -196,7 +199,10 @@ export const uploadFile = async (input: UploadInput): Promise<UploadedFile> => {
       if (body.length) await handle.read(body, 0, body.length, offset)
       const range = size === 0 ? `bytes */0` : `bytes ${offset}-${end - 1}/${size}`
       const headers = { "Content-Length": String(body.length), "Content-Range": range }
-      let response = await input.request({ url: session, method: "PUT", headers, body }).catch(() => undefined)
+      let response = await input.request({ url: session, method: "PUT", headers, body }).catch(() => {
+        // No answer is a failed try: `pause` counts it, and Google is asked what it holds before the next one.
+        return undefined
+      })
       if (response?.status === 308) failures = 0
       else if (!response || (!done(response.status) && !expired(response))) {
         // Google may hold more than was confirmed, so ask before sending again.

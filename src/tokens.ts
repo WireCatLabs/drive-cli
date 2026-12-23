@@ -189,7 +189,9 @@ export const operationOf = (method: string | undefined, url: string | URL | unde
   let path = ""
   try {
     path = new URL(String(url ?? "")).pathname
-  } catch {}
+  } catch {
+    // An address that cannot be read is logged as an empty path.
+  }
   const template = path
     .split("/")
     .filter(Boolean)
