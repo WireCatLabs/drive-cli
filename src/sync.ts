@@ -65,7 +65,7 @@ export const sync = async (
   max: number,
   signal?: AbortSignal,
   rescan = false,
-  run: Pick<DocumentSyncArgs, "budget" | "deadline"> & { scans?: ScanReader | undefined } = {},
+  run: Pick<DocumentSyncArgs, "budget" | "deadline"> & { scans?: ScanReader | undefined; now?: () => number } = {},
 ) => {
   const profile = activeProfile(env, name)
   const lock = await lockProfile(env, name)
@@ -80,6 +80,7 @@ export const sync = async (
       ...(query ? { query } : {}),
       ...(run.budget ? { budget: run.budget } : {}),
       ...(run.deadline ? { deadline: run.deadline } : {}),
+      ...(run.now ? { now: run.now } : {}),
       ...(run.scans ? { scans: run.scans } : {}),
       source,
       index,
