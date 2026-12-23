@@ -74,7 +74,9 @@ export const readFile = async (bytes: Uint8Array, file: FileMetadata, mime: stri
     read.status === "engine-missing"
       ? `${ENGINE_LABEL[read.engine]} files need the package ${read.engine} installed next to drive; then run drive <profile> sync --rescan`
       : read.status === "unreadable"
-        ? "file could not be read as text; it may be damaged or protected"
+        ? mime.startsWith("text/")
+          ? "the encoding of this text could not be recognised; save it as UTF-8"
+          : "file could not be read as text; it may be damaged or protected"
         : read.status === "unsupported"
           ? "file contents do not match its type"
           : `file is too large for the document readers (over ${sizeText(attachmentMaxBytes())}, or over ${MAX_TEXT_CHARS} characters of text)`
@@ -233,7 +235,7 @@ export const googleSource = (auth: OAuth2Client): GoogleSource => {
           markdown = exported
           // Search covers all tabs independently of the native export's tab-flattening behaviour.
           text = tabs.map((tab) => `${tab.title ? `# ${tab.title}\n\n` : ""}${tab.text}`).join("\n\n")
-        } else if (before.mime === SHEET || !plainText(before)) {
+        } else {
           const mime = before.mime === SHEET ? XLSX : before.mime
           const bytes = (before.mime === SHEET
             ? await api.files.export({ fileId: id, mimeType: XLSX }, { responseType: "arraybuffer", timeout: 120000 })
@@ -242,19 +244,15 @@ export const googleSource = (auth: OAuth2Client): GoogleSource => {
                 { responseType: "arraybuffer", timeout: 120000 },
               )
           ).data as unknown as ArrayBuffer
-          text = await readFile(new Uint8Array(bytes), before, mime)
+          // Read as it is, whatever document its name or type says it is.
+          const plain = before.mime !== SHEET && plainText(before)
+          text = plain
+            ? await readFile(new Uint8Array(bytes), { ...before, name: "plain.txt" }, "text/plain")
+            : await readFile(new Uint8Array(bytes), before, mime)
           if (mime === XLSX) {
             tabs = sheetTabs(text)
           }
           markdown = text
-        } else {
-          markdown = (
-            await api.files.get(
-              { fileId: id, alt: "media", supportsAllDrives: true },
-              { responseType: "text", timeout: 30000 },
-            )
-          ).data as string
-          text = markdown
         }
         if (Buffer.byteLength(markdown) > max)
           throw new CliError("validation_error", `document text is over ${sizeText(max)}; it was not imported`)

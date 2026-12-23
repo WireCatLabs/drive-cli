@@ -17,12 +17,13 @@ export const installFolderCommands = (program: Command, context: CommandContext,
     output,
     add: async (input) => {
       const id = fileId(input)
-      const config = readConfig(env)
       const name = selected()
-      const profile = activeProfile(env, name)
       const metadata = await (await source()).metadata(id)
       if (metadata.mime !== FOLDER || metadata.trashed)
         throw new CliError("validation_error", "source is not an accessible Google folder")
+      // Read after Google answered: another command may have saved the config meanwhile.
+      const config = readConfig(env)
+      const profile = activeProfile(env, name)
       if (!profile.roots.includes(metadata.id)) profile.roots.push(metadata.id)
       config.profiles[name] = profile
       writeConfig(env, config)
