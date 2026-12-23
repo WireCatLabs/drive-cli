@@ -144,10 +144,32 @@ describe("official Google SDK source", () => {
   })
   it("downloads uploaded Markdown rather than exporting it", async () => {
     const f = scripted((request) =>
-      request.params?.alt === "media" ? "uploaded text" : metadata("uploaded", "text/markdown"),
+      request.params?.alt === "media" ? Buffer.from("uploaded text") : metadata("uploaded", "text/markdown"),
     )
     expect((await f.source.content("uploaded")).text).toBe("uploaded text")
     expect(f.request.mock.calls.some(([request]) => String(request.url).endsWith("/export"))).toBe(false)
+  })
+  it("reads an uploaded text file in another encoding, and refuses one it cannot tell", async () => {
+    const russian =
+      "Договор поставки оборудования. Получатель подтверждает получение документов и согласование условий оплаты. ".repeat(
+        20,
+      )
+    const cp1251 = (text: string) =>
+      Buffer.from(
+        [...text].map((letter) => {
+          const code = letter.charCodeAt(0)
+          return code >= 0x410 && code <= 0x44f ? code - 0x350 : code
+        }),
+      )
+    const read = (bytes: Buffer) =>
+      scripted((request) =>
+        request.params?.alt === "media" ? bytes : metadata("letter", "text/plain"),
+      ).source.content("letter")
+    expect((await read(cp1251(russian))).text).toBe(russian)
+    await expect(read(cp1251("план Привет"))).rejects.toMatchObject({
+      code: "validation_error",
+      message: expect.stringContaining("save it as UTF-8"),
+    })
   })
   it("exports a native Sheet as xlsx and keeps every tab as a heading", async () => {
     const f = scripted((request) => {
@@ -180,7 +202,9 @@ describe("official Google SDK source", () => {
     expect((await f.source.content("upload")).text).toContain(needle)
   })
   it("refuses text that reaches the per-file limit and names the setting to raise it", async () => {
-    const f = scripted((request) => (request.params?.alt === "media" ? "0123456789" : metadata("long", "text/plain")))
+    const f = scripted((request) =>
+      request.params?.alt === "media" ? Buffer.from("0123456789") : metadata("long", "text/plain"),
+    )
     await expect(f.source.content("long", 10)).rejects.toMatchObject({
       code: "validation_error",
       message: expect.stringContaining("drive <profile> config set max_text_chars"),
