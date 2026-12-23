@@ -72,6 +72,8 @@ export const sessionKeeper = (options: {
     freshForMs: 6 * 60_000,
     ...(options.signal ? { signal: options.signal } : {}),
   })
+/** The store could not be reached, a locked keyring for one: the sign-in may be there, and a new one would not help. */
+const keepsSignIn = (error: unknown) => isCliError(error) && error.code !== "authentication_error"
 export const authorizedClient = (
   env: NodeJS.ProcessEnv,
   name: string,
@@ -82,7 +84,8 @@ export const authorizedClient = (
   let saved: StoredTokens | undefined
   try {
     saved = sessionStorage(env, name, keyring).read()
-  } catch {
+  } catch (error) {
+    if (keepsSignIn(error)) throw error
     throw new CliError(
       "authentication_error",
       `could not load Google sign-in — run drive ${name} session start again`,
@@ -118,7 +121,7 @@ export const authorizedClient = (
       if (!fresh.accessToken || fresh.expiresAt === undefined) throw new Error("no access token")
       return { access_token: fresh.accessToken, expiry_date: fresh.expiresAt }
     } catch (error) {
-      if (isCliError(error) && error.code !== "authentication_error") throw error
+      if (keepsSignIn(error)) throw error
       throw new CliError("authentication_error", `Google sign-in expired — run drive ${name} session start again`, {
         reason: "oauth.expired",
       })
@@ -143,15 +146,15 @@ export const covers = (granted: readonly string[], required: string): boolean =>
   granted.includes(required) || (required === READ_SCOPE && granted.includes(WRITE_SCOPE))
 /**
  * The scopes the saved sign-in was granted, read without a network call. None when there is no readable sign-in;
- * `undefined` when the saved tokens do not say, so nothing is assumed.
+ * `undefined` when the saved tokens do not say or the keyring is locked, so nothing is assumed.
  */
 export const grantedScopes = (env: NodeJS.ProcessEnv, name: string, keyring?: KeyringStore): string[] | undefined => {
   try {
     const saved = sessionStorage(env, name, keyring).read()
     if (!saved) return []
     return saved.tokens.scopes.length ? saved.tokens.scopes : undefined
-  } catch {
-    return []
+  } catch (error) {
+    return keepsSignIn(error) ? undefined : []
   }
 }
 export const scopeMissing = (profile: string, held: readonly string[], needed: string) =>
