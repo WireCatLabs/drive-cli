@@ -3,7 +3,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { captureStreams, isCliError } from "@wirecat/cli-base"
 import { describe, expect, it, vi } from "vitest"
-import { parseDelimited, typed } from "./mirror-sheets.js"
+import { delimitedText, parseDelimited, typed } from "./mirror-sheets.js"
 import { FOLDER, SHEET } from "./model.js"
 import { mcpClient } from "./testing/mcp.js"
 import { commandResult, testProgram as createProgram, fixture, workbook } from "./testing.js"
@@ -105,7 +105,12 @@ const fakeGoogle = () => {
         return {
           valueRanges: (params.ranges as string[]).map((range) => {
             const { tab, rows, columns } = tabOf(String(params.spreadsheetId), range)
-            return { values: tab.cells.slice(0, rows).map((row) => row.slice(0, columns)) }
+            const shown = (cell: Cell) => {
+              const date = typeof cell === "string" && /^date:(\d+)=(.*)$/.exec(cell)
+              if (!date) return cell
+              return params.dateTimeRenderOption === "FORMATTED_STRING" ? (date[2] as string) : Number(date[1])
+            }
+            return { values: tab.cells.slice(0, rows).map((row) => row.slice(0, columns).map(shown)) }
           }),
         }
       default:
@@ -322,6 +327,13 @@ describe("mirrors", () => {
     for (const row of t.cells) row.splice(1, 1)
     expect((await t.run("mirrors", "sync")).result).toMatchObject({ items: [{ conflicts: [{ path: "people.csv" }] }] })
     expect(t.text()).toBe("name,phone\nAnna,1\n")
+  })
+
+  it("brings a date typed in Google back as the date it shows", async () => {
+    const t = await mirrored("plan.csv", "task,due\ncall,soon\n")
+    ;(t.cells[1] as Cell[])[1] = "date:46357=2026-12-01"
+    expect((await t.run("mirrors", "sync")).error).toBeUndefined()
+    expect(t.text()).toBe("task,due\ncall,2026-12-01\n")
   })
 
   it("takes a cell edit while a colleague's own column changes beside it", async () => {
@@ -565,6 +577,14 @@ describe("mirrors watch", () => {
 })
 
 describe("CSV values", () => {
+  it("changes only the lines whose cells changed, empty last fields included", () => {
+    const text = "a,b,c\n1,2,\n3,,\n4,5,6\n"
+    const google = [["a", "b", "c"], [9, 2], [3], [4, 5, 6], [7]]
+    expect(delimitedText(google, text, ",")).toBe("a,b,c\n9,2,\n3,,\n4,5,6\n7,,\n")
+    expect(delimitedText([["a", "b"], [1, 2], [3], [4, 5]], text, ",")).toBe("a,b\n1,2\n3,\n4,5\n")
+    expect(delimitedText([["a"], [2]], "a,\n1,\n", ",")).toBe("a,\n2,\n")
+  })
+
   it("reads quoted fields, doubled quotes and line breaks", () => {
     expect(parseDelimited('a,"b, c","say ""hi""","two\nlines"\r\nx,,z', ",")).toEqual([
       ["a", "b, c", 'say "hi"', "two\nlines"],

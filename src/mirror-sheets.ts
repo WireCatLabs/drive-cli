@@ -180,7 +180,14 @@ export const delimitedText = (rows: Cell[][], original: string, delimiter: strin
     const text = was !== undefined && typed(was) === cell ? was : String(cell)
     return text.includes(delimiter) || /["\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
   }
-  const lines = rows.map((row, r) => row.map((cell, c) => field(cell, before[r]?.[c])).join(delimiter))
+  // Google drops empty cells at the end of a row. Each row keeps the length it had, a new one takes the header's,
+  // and all follow when the last columns were removed.
+  const { columns } = size(rows)
+  const widest = columns < size(trimmed(before)).columns ? columns : Number.POSITIVE_INFINITY
+  const lines = rows.map((row, r) => {
+    const length = Math.max(row.length, Math.min((before[r] ?? before[0] ?? []).length, widest))
+    return Array.from({ length }, (_, c) => field(row[c] ?? "", before[r]?.[c])).join(delimiter)
+  })
   const final = /\r?\n$/.test(original) || !original ? eol : ""
   return bom + lines.join(eol) + (lines.length ? final : "")
 }
@@ -210,6 +217,8 @@ const readRanges = async (
     spreadsheetId: id,
     ranges,
     valueRenderOption,
+    // Left out, a date comes back as its day count.
+    dateTimeRenderOption: "FORMATTED_STRING",
     majorDimension: "ROWS",
   })) as { valueRanges?: { values?: unknown[][] }[] }
   return ranges.map((_, index) => data.valueRanges?.[index]?.values ?? [])
