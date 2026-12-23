@@ -114,6 +114,96 @@ describe("files upload", () => {
     expect(drive.held().equals(content)).toBe(true)
   })
 
+  const asks = (headers: Record<string, string>) => String(headers["Content-Range"]).startsWith("bytes */")
+  const sleep = async () => {}
+
+  it.each([
+    ["a 503", () => reply(503)],
+    ["a 429", () => reply(429)],
+    [
+      "no answer",
+      () => {
+        throw new Error("offline")
+      },
+    ],
+  ])("keeps the session when the question how much Google holds gets %s", async (_, answer) => {
+    const { dir, path, content } = fileOf(QUANTUM * 3)
+    const drive = fakeDrive({ failAfterPuts: 1 })
+    const input = { path, stateDir: dir, chunkBytes: QUANTUM, sleep }
+    await expect(uploadFile({ ...input, request: drive.request, retries: 0 })).rejects.toThrow("continue")
+    drive.heal()
+    let asked = 0
+    const request: UploadRequest = async (one) => (asks(one.headers) && asked++ === 0 ? answer() : drive.request(one))
+    expect((await uploadFile({ ...input, request })).resumed).toBe(true)
+    expect(drive.sessions()).toBe(1)
+    expect(drive.held().equals(content)).toBe(true)
+  })
+
+  it("asks to sign in and keeps the session when the sign-in expired", async () => {
+    const { dir, path } = fileOf(QUANTUM * 3)
+    const drive = fakeDrive({ failAfterPuts: 1 })
+    const input = { path, stateDir: dir, chunkBytes: QUANTUM, sleep }
+    await expect(uploadFile({ ...input, request: drive.request, retries: 0 })).rejects.toThrow("continue")
+    drive.heal()
+    await expect(uploadFile({ ...input, request: async () => reply(401) })).rejects.toMatchObject({
+      code: "authentication_error",
+    })
+    expect((await uploadFile({ ...input, request: drive.request })).resumed).toBe(true)
+    expect(drive.sessions()).toBe(1)
+  })
+
+  it("creates one file when the answer to the last part was lost", async () => {
+    const { dir, path } = fileOf(QUANTUM)
+    const drive = fakeDrive()
+    let down = false
+    const lost: UploadRequest = async (one) => {
+      if (down) throw new Error("offline")
+      const answer = await drive.request(one)
+      down = answer.status === 201
+      if (down) throw new Error("connection dropped")
+      return answer
+    }
+    const input = { path, stateDir: dir, chunkBytes: QUANTUM, sleep }
+    await expect(uploadFile({ ...input, request: lost, retries: 1 })).rejects.toThrow("continue")
+    let asked = 0
+    const request: UploadRequest = async (one) => (asks(one.headers) && asked++ === 0 ? reply(503) : drive.request(one))
+    expect(await uploadFile({ ...input, request })).toMatchObject({ id: "file-1", resumed: true })
+    expect(drive.sessions()).toBe(1)
+  })
+
+  it.each([
+    ["429", reply(429, { "retry-after": "7" })],
+    ["403", reply(403, { "retry-after": "7" }, { error: { errors: [{ reason: "userRateLimitExceeded" }] } })],
+  ])("waits as long as Google asks after a rate limit (HTTP %s)", async (_, limited) => {
+    const { dir, path, content } = fileOf(QUANTUM * 2)
+    const drive = fakeDrive()
+    let puts = 0
+    const waits: number[] = []
+    await uploadFile({
+      path,
+      stateDir: dir,
+      chunkBytes: QUANTUM,
+      sleep: async (ms) => void waits.push(ms),
+      request: async (one) => (one.method === "PUT" && ++puts === 2 ? limited : drive.request(one)),
+    })
+    expect(waits).toEqual([7000])
+    expect(drive.held().equals(content)).toBe(true)
+  })
+
+  it("stops with a retryable error when Google asks to wait too long, and keeps the session", async () => {
+    const { dir, path } = fileOf(QUANTUM * 2)
+    const drive = fakeDrive()
+    const input = { path, stateDir: dir, chunkBytes: QUANTUM, sleep }
+    let puts = 0
+    const request: UploadRequest = async (one) =>
+      one.method === "PUT" && ++puts === 2 ? reply(429, { "retry-after": "3600" }) : drive.request(one)
+    await expect(uploadFile({ ...input, request })).rejects.toMatchObject({
+      code: "rate_limited",
+      details: { reason: "upload.interrupted", retryable: true, retry_after_ms: 3_600_000 },
+    })
+    expect((await uploadFile({ ...input, request: drive.request })).resumed).toBe(true)
+  })
+
   it("starts over when Google expired the session", async () => {
     const { dir, path, content } = fileOf(QUANTUM + 10)
     const first = fakeDrive({ failAfterPuts: 0 })
