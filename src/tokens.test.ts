@@ -1,6 +1,6 @@
 import { chmodSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { memoryKeyring } from "@wirecat/cli-base"
+import { brokenKeyring, memoryKeyring } from "@wirecat/cli-base"
 import { describe, expect, it, vi } from "vitest"
 import { application, paths } from "./config.js"
 import { googleError } from "./errors.js"
@@ -163,6 +163,24 @@ describe("shared credential persistence", () => {
         .code,
     ).toBe("rate_limited")
     expect(googleError({ name: "AbortError" }).code).toBe("cancelled")
+  })
+  it("says the keyring is locked, not that the sign-in expired, and assumes no missing scope", () => {
+    const f = fixture()
+    const read = () => authorizedClient(f.env, "default", brokenKeyring())
+    expect(read).toThrow(
+      expect.objectContaining({
+        details: expect.objectContaining({ reason: expect.stringMatching(/\.unreachable$/) }),
+      }),
+    )
+    expect(read).not.toThrow("session start")
+    expect(grantedScopes(f.env, "default", brokenKeyring())).toBeUndefined()
+  })
+  it("still asks for a new sign-in when the saved entry cannot be read", () => {
+    const f = fixture()
+    const keyring = memoryKeyring()
+    signIns(f.env, "keyring", keyring).write(sessionAccount("default"), "{ not json")
+    expect(() => authorizedClient(f.env, "default", keyring)).toThrow("run drive default session start again")
+    expect(grantedScopes(f.env, "default", keyring)).toEqual([])
   })
   it("names a runnable session start in sign-in hints", () => {
     const f = fixture()
